@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit Quest</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e0f1a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f1a;--card:#191b2e;--card2:#23263f;--line:#33375a;--text:#f3f4ff;--muted:#9ea3c4;--orange:#ff7a2f;--green:#33d17a;--yellow:#ffc93c;--pink:#ff5fa2;--blue:#4f8cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Fredoka","Segoe UI",system-ui,sans-serif;background:radial-gradient(1100px 600px at 0% -10%,#5a2a12 0%,transparent 55%),radial-gradient(900px 500px at 110% 0%,#123d3a 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--text);font-size:16px;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:16px;background:var(--card2);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--orange)}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 20px 60px}
+.btn{border:0;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,#ff7a2f,#ff4f6d);box-shadow:0 6px 0 #a33a1a,0 10px 24px #ff7a2f40;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #a33a1a}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.big{font-size:21px;padding:16px 30px}
+.btn.green{background:linear-gradient(135deg,#33d17a,#1fb5a0);box-shadow:0 6px 0 #168a5a,0 10px 24px #33d17a40}
+.btn.ghost{background:var(--card2);box-shadow:0 4px 0 #0b0c18;color:var(--text)}
+.btn.sm{padding:8px 14px;font-size:14px;border-radius:11px}
+.muted{color:var(--muted)}
+h1{font-size:36px;margin:0 0 8px;line-height:1.15}
+h2{font-size:24px;margin:0 0 8px}
+h3{margin:0 0 6px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.center{text-align:center}
+
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:700}
+.logo .ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--pink));display:grid;place-items:center;font-size:22px;transform:rotate(-8deg)}
+.stats{display:flex;gap:10px;align-items:center}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:30px;padding:6px 14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.pill.fire{border-color:#ff7a2f88}
+.xpbar{width:150px;height:10px;background:var(--card2);border-radius:10px;overflow:hidden}
+.xpbar>div{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:width .5s}
+.tabs{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto}
+.tab{background:transparent;border:2px solid transparent;color:var(--muted);font-size:16px;font-weight:600;padding:9px 16px;border-radius:14px;white-space:nowrap}
+.tab.on{background:var(--card);border-color:var(--line);color:var(--text)}
+
+/* wizard */
+.wiz{max-width:620px;margin:30px auto;text-align:center}
+.wiz .prog{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin-bottom:30px}
+.wiz .prog>div{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));transition:width .3s}
+.wiz .big-emoji{font-size:70px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px 10px;color:var(--text);font-size:17px;font-weight:600;transition:transform .1s}
+.opt:hover{transform:translateY(-3px);border-color:var(--orange)}
+.opt.sel{border-color:var(--orange);background:#ff7a2f22}
+.opt .e{font-size:34px;display:block;margin-bottom:4px}
+.dk{background:transparent;border:2px dashed var(--line);color:var(--muted);border-radius:14px;padding:10px 18px;font-size:16px;margin-top:6px}
+.dk:hover{color:var(--text);border-color:var(--muted)}
+.unit{display:inline-flex;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:14px}
+.unit button{border:0;background:transparent;color:var(--muted);padding:7px 16px;border-radius:9px;font-size:15px;font-weight:600}
+.unit button.on{background:var(--orange);color:#fff}
+.numin{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0 18px}
+.numin input{width:120px;text-align:center;font-size:26px;font-weight:600}
+.drop{border:3px dashed var(--line);border-radius:20px;padding:30px;margin:20px 0;cursor:pointer;color:var(--muted)}
+.drop:hover{border-color:var(--orange);color:var(--text)}
+.thumbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.thumbs .th{position:relative}
+.thumbs img{width:110px;height:110px;object-fit:cover;border-radius:14px;border:2px solid var(--line)}
+.thumbs .x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:#e5484d;color:#fff;font-weight:700}
+
+/* today */
+.hello{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.nudge{background:linear-gradient(135deg,#ff7a2f33,#ff4f6d33);border:2px solid #ff7a2f66;border-radius:18px;padding:12px 16px;margin-bottom:16px;font-weight:500}
+.mission{background:linear-gradient(160deg,#2a2240,#1b1d33);border:3px solid var(--orange);border-radius:26px;padding:26px;margin-bottom:16px;text-align:center;position:relative;animation:pop .35s}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.mission .lbl{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-weight:700;padding:4px 16px;border-radius:20px;font-size:14px;white-space:nowrap}
+.mission .ex-e{font-size:64px}
+.mission .ex-n{font-size:30px;font-weight:700;margin:4px 0}
+.mission .ex-r{font-size:22px;color:var(--yellow);font-weight:600}
+.mission .how{color:var(--muted);margin:10px auto 16px;max-width:520px}
+.sets{display:flex;gap:10px;justify-content:center;margin:14px 0 18px}
+.sets span{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:700}
+.sets span.ok{background:var(--green);border-color:var(--green)}
+.sets span.now{border-color:var(--orange);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ff7a2f33}}
+.rest{font-size:44px;font-weight:700;color:var(--blue);margin:6px 0}
+.easier{background:#33d17a1f;border:2px solid #33d17a55;border-radius:14px;padding:10px 14px;margin:0 auto 14px;max-width:520px}
+.exlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.exlist span{background:var(--card2);border-radius:20px;padding:5px 12px;font-size:14px;color:var(--muted)}
+.exlist span.ok{background:#33d17a33;color:#9ff0c2}
+.exlist span.sk{text-decoration:line-through;opacity:.6}
+.exlist span.now{background:#ff7a2f33;color:#ffc29e}
+.habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.habit{display:flex;gap:10px;align-items:center;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;font-weight:500}
+.habit.ok{border-color:var(--green);background:#33d17a1f}
+.habit .e{font-size:24px}
+.mlist .m{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.mlist .m.ok{opacity:.55}
+.chk{width:30px;height:30px;flex:none;border-radius:9px;border:3px solid var(--line);background:transparent;color:#fff;font-weight:700}
+.chk.ok{background:var(--green);border-color:var(--green)}
+
+/* plan */
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.day{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.day.today{border-color:var(--orange)}
+.day.rest{opacity:.85}
+.day .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.day .dn{font-weight:700;font-size:18px}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--card2);color:var(--muted)}
+.tag.w{background:#ff7a2f33;color:#ffb48a}
+.day li{margin:5px 0;font-size:15px}
+.day ul{padding-left:4px;list-style:none;margin:0}
+
+/* progress */
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.stat b{display:block;font-size:30px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{background:var(--card2);border-radius:16px;padding:12px;text-align:center;font-size:14px}
+.badge .e{font-size:34px;display:block}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.photos .p{background:var(--card2);border-radius:16px;overflow:hidden;position:relative}
+.photos img{width:100%;height:150px;object-fit:cover;display:block}
+.photos .p div{padding:6px 10px;font-size:13px;color:var(--muted)}
+.photos .p .del{position:absolute;top:6px;right:6px;background:#000a;border:0;color:#fff;border-radius:8px;padding:2px 7px}
+
+/* coach */
+.chat{height:calc(100vh - 360px);min-height:320px;overflow-y:auto;padding:6px 4px}
+.msg{max-width:82%;margin:10px 0;padding:12px 16px;border-radius:18px;line-height:1.5;white-space:normal}
+.msg.u{margin-left:auto;background:linear-gradient(135deg,#ff7a2f,#ff4f6d);border-bottom-right-radius:6px}
+.msg.a{background:var(--card2);border-bottom-left-radius:6px}
+.msg img{max-width:140px;border-radius:10px;margin:4px 4px 0 0}
+.msg .add{margin-top:8px}
+.msg ul,.msg ol{margin:6px 0;padding-left:22px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.quick button{background:var(--card2);border:2px solid var(--line);color:var(--text);border-radius:20px;padding:6px 14px;font-size:14px}
+.quick button:hover{border-color:var(--orange)}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{flex:1;min-height:52px;max-height:160px;resize:none}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin:0 2px;animation:dot 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-6px)}}
+.ctier{font-size:13px;color:var(--muted)}
+
+/* now card */
+.now{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;align-items:stretch}
+@media(max-width:700px){.now{grid-template-columns:1fr}}
+.clock{background:linear-gradient(160deg,#1f2a4a,#191b2e);border:2px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.clock .t{font-size:52px;font-weight:700;letter-spacing:1px;line-height:1}
+.clock .d{color:var(--muted);margin:6px 0 10px}
+.clock .st{background:var(--card2);border-radius:14px;padding:10px;font-weight:500;font-size:15px}
+.infos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.info{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.info .h{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.info .v{font-size:20px;font-weight:700;margin:2px 0}
+.info .s{font-size:13px;color:var(--muted)}
+.tip{display:flex;gap:12px;align-items:center;background:#ffc93c14;border:2px solid #ffc93c44;border-radius:16px;padding:12px 16px;margin-top:12px}
+.tip .e{font-size:28px}
+.tip button{margin-left:auto;flex:none}
+.weblink{font-size:13px;color:var(--muted);text-align:center;margin-top:30px}
+.weblink a{color:var(--yellow)}
+/* misc */
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50;padding:20px}
+.modal .box{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:26px;max-width:480px;width:100%}
+.connects{display:grid;gap:10px;margin-top:10px}
+.cbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:2px solid #ffffff22;background:var(--card2);color:inherit;font:inherit;font-size:16px;cursor:pointer;text-align:left}
+.cbtn:hover{border-color:#ffffff55}.cbtn.on{cursor:default;border-color:#33d17a88}
+.plogo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:800;font-size:17px;flex:none;vertical-align:middle}
+.logged{margin-top:8px;padding:8px 10px;border-radius:12px;background:#33d17a22;border:1px solid #33d17a66;font-size:14px}
+.logged.off{background:transparent;border-color:#ffffff22;opacity:.6;text-decoration:line-through}
+.err{background:#e5484d22;border:2px solid #e5484d66;border-radius:14px;padding:10px 14px;margin-top:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--orange);border-radius:16px;padding:12px 20px;font-weight:600;z-index:60;animation:pop .3s}
+.fxp{position:fixed;font-weight:700;font-size:24px;color:var(--yellow);text-shadow:0 2px 8px #000;pointer-events:none;z-index:70;animation:up 1.4s forwards}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+.cf{position:fixed;top:-12px;width:10px;height:14px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.lvup{font-size:80px;animation:bob 1.5s infinite}
+.spinner{font-size:60px;animation:spin 1.4s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+svg text{fill:var(--muted);font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<script>
+/* ================= basics ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="fitq_v1";
+const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=()=>dkey();
+const dayIdx=()=>(new Date().getDay()+6)%7; // Monday = 0
+const DAYN=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
+function fillS(){S.profile=S.profile||{};S.log=S.log||{};S.xp=S.xp||0;S.xpDays=S.xpDays||{};S.badges=S.badges||[];S.weights=S.weights||[];
+S.photos=S.photos||[];S.chat=S.chat||[];S.missions=S.missions||[];S.memory=S.memory||"";
+S.stats=Object.assign({workouts:0,sets:0,tiny:0,exDone:0,best:0},S.stats||{})}
+fillS();
+// ask the browser not to clear our data when space runs low
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function save(){S.saved=Date.now();pushSoon();saveLocal()}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}
+  catch(e){ // storage full: drop pictures from old chat first, then old progress photos
+    const m=S.chat.find(m=>m.imgs&&m.imgs.length);if(m){m.imgs=[];return saveLocal()}
+    if(S.photos.length>2){S.photos.splice(1,1);toast("Storage full: removed an old photo");return saveLocal()}
+    toast("⚠️ Storage is full")}}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+S.stats.best=Math.max(S.stats.best,(()=>{const d=new Date();if(!S.xpDays[dkey(d)])d.setDate(d.getDate()-1);let n=0;while(S.xpDays[dkey(d)]>0){n++;d.setDate(d.getDate()-1)}return n})());
+let view=S.plan?"today":"wiz";
+function go(v){view=v;render();scrollTo(0,0)}
+
+/* ================= XP, ranks, streak, badges ================= */
+const RANKS=[[1,"🥔","Couch Potato"],[2,"🐣","Rookie"],[3,"🚶","Mover"],[5,"🔨","Grinder"],[8,"🏃","Athlete"],[12,"🦍","Beast"],[16,"⚡","Titan"],[20,"👑","Legend"]];
+const lvl=()=>Math.floor(S.xp/100)+1;
+const rank=()=>RANKS.filter(r=>lvl()>=r[0]).pop();
+function streak(){const d=new Date();if(!S.xpDays[dkey(d)])d.setDate(d.getDate()-1);let n=0;while(S.xpDays[dkey(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+function addXP(n,why){
+  const before=lvl();S.xp=Math.max(0,S.xp+n);const d=today();S.xpDays[d]=(S.xpDays[d]||0)+n;
+  S.stats.best=Math.max(S.stats.best,streak());save();
+  if(n>0)floatXP("+"+n+" XP"+(why?" · "+why:""));
+  if(lvl()>before)setTimeout(levelUp,500);
+  checkBadges();updateTop();
+}
+function floatXP(t){const d=document.createElement("div");d.className="fxp";d.textContent=t;d.style.left=(innerWidth/2-90)+"px";d.style.top=(innerHeight*0.42)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function levelUp(){const r=rank();ding(880);confetti(160);
+  modal(`<div class="center"><div class="lvup">${r[1]}</div><h1>Level ${lvl()}!</h1><p class="muted" style="font-size:18px">You are a <b style="color:var(--yellow)">${r[2]}</b>. Keep going.</p><button class="btn big" data-close>Let's go 💪</button></div>`)}
+const BADGES=[
+  ["first_ex","💪","First rep","Finish your first exercise",()=>S.stats.exDone>=1],
+  ["wo1","🏁","Workout #1","Finish a whole workout",()=>S.stats.workouts>=1],
+  ["wo10","🔟","10 workouts","Finish 10 workouts",()=>S.stats.workouts>=10],
+  ["wo30","🏋️","30 workouts","Finish 30 workouts",()=>S.stats.workouts>=30],
+  ["st3","🔥","On fire","3-day streak",()=>S.stats.best>=3],
+  ["st7","📅","One week","7-day streak",()=>S.stats.best>=7],
+  ["st30","🦾","Iron will","30-day streak",()=>S.stats.best>=30],
+  ["sets100","💯","100 sets","Do 100 sets",()=>S.stats.sets>=100],
+  ["habits","✨","Habit hero","All habits in one day",()=>Object.values(S.log).some(l=>S.plan&&S.plan.habits.length&&(l.hab||[]).length>=S.plan.habits.length)],
+  ["tiny5","🎲","Tiny but mighty","5 tiny missions",()=>S.stats.tiny>=5],
+  ["photo","📸","Check-in","Add a progress photo",()=>S.photos.length>=1],
+  ["weigh","⚖️","Weigh-in","Log your weight",()=>S.weights.length>=1],
+  ["coach","🤖","Coached","Talk to your coach",()=>S.chat.some(m=>m.role==="user")],
+  ["lv5","⭐","Level 5","Reach level 5",()=>lvl()>=5],
+  ["lv12","🦍","Beast mode","Reach level 12",()=>lvl()>=12]];
+function checkBadges(){for(const b of BADGES)if(!S.badges.includes(b[0])&&b[4]()){S.badges.push(b[0]);save();setTimeout(()=>{toast(`🏅 New badge: ${b[1]} ${b[2]}`);ding(1046)},900)}}
+
+/* ================= fun feedback ================= */
+let actx;
+function ding(f){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f||660;o.type="triangle";
+  g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.4);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.4)}catch(e){}}
+function confetti(n){const cols=["#ff7a2f","#ffc93c","#33d17a","#4f8cff","#ff5fa2"];
+  for(let i=0;i<(n||60);i++){const c=document.createElement("div");c.className="cf";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%5];
+    c.style.animationDuration=(1.5+Math.random()*1.5)+"s";c.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}}
+function modal(html){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);
+  m.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>m.remove());m.onclick=e=>{if(e.target===m)m.remove()};return m}
+
+/* ================= pictures ================= */
+function shrink(file,max,q){return new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q||.85))};im.onerror=bad;im.src=r.result};r.onerror=bad;r.readAsDataURL(file)})}
+async function toPics(files){const out=[];for(const f of files){if(!/^image\//.test(f.type))continue;
+  out.push({full:await shrink(f,1400,.85),thumb:await shrink(f,640,.72)})}return out}
+let pickCb=null;
+$("file").onchange=async e=>{const files=[...e.target.files];e.target.value="";if(pickCb&&files.length)pickCb(await toPics(files))};
+function pickPics(cb){pickCb=cb;$("file").click()}
+
+/* ================= AI: the PC helper (server.py) OR your own connected accounts (works on the phone) ================= */
+// opened from the PC helper itself (your phone, via the QR code)? then talk to it at the same address
+const FROM_PC=location.protocol==="http:"&&location.port==="8796";
+const AI_URL=FROM_PC?location.origin:"http://127.0.0.1:8796";
+const PK=(()=>{const k=new URLSearchParams(location.search).get("k");if(k)try{localStorage.setItem("fitq_pckey",k)}catch(e){}return k||localStorage.getItem("fitq_pckey")||""})();
+const api=p=>AI_URL+p+(FROM_PC&&PK?(p.includes("?")?"&":"?")+"k="+encodeURIComponent(PK):"");
+const ON_WEB=location.protocol.startsWith("http");
+if(ON_WEB&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const OFFLINE_MSG=ON_WEB?"Connect an AI below (Google is free) to use the coach on this phone. Or open Fit Quest on your PC with “Start Fit Quest.bat”.":
+  "The AI helper isn't running. Close this and open the app with “Start Fit Quest.bat” – or connect an AI in 👤 Me.";
+let aiOnline=null,MODEL_GROUPS=[];
+let coachModel=localStorage.getItem("fitq_model")||"claude:sonnet";
+let planModel=localStorage.getItem("fitq_planmodel")||"claude:opus";
+
+/* ---- connected accounts: keys stay on this device only (never in backups) ---- */
+let KEYS=(()=>{try{return JSON.parse(localStorage.getItem("fitq_keys"))||{}}catch(e){return{}}})();
+let KMODELS=(()=>{try{return JSON.parse(localStorage.getItem("fitq_keymodels"))||{}}catch(e){return{}}})();
+const saveKeys=()=>{localStorage.setItem("fitq_keys",JSON.stringify(KEYS));localStorage.setItem("fitq_keymodels",JSON.stringify(KMODELS))};
+const PROV={
+  gemini:{name:"Google · Gemini",short:"Google",logo:"G",color:"#4285f4",free:true,ph:"AIza…",
+    url:"https://aistudio.google.com/apikey",site:"aistudio.google.com",
+    steps:["Tap <b>Open Google</b> and sign in with your Google account.","Tap <b>Create API key</b>, then copy it.","Come back and paste it here. It's free."]},
+  claude:{name:"Claude",short:"Claude",logo:"✳",color:"#d97757",ph:"sk-ant-…",
+    url:"https://platform.claude.com/settings/keys",site:"platform.claude.com",
+    steps:["Tap <b>Open Claude</b> and sign in (you can use Google there).","Add a few dollars of credit, then tap <b>Create key</b> and copy it.","Come back and paste it here."]},
+  gpt:{name:"ChatGPT",short:"ChatGPT",logo:"◎",color:"#10a37f",ph:"sk-…",
+    url:"https://platform.openai.com/api-keys",site:"platform.openai.com",
+    steps:["Tap <b>Open ChatGPT</b> and sign in (you can use Google there).","Add a few dollars of credit, then tap <b>Create new secret key</b> and copy it.","Come back and paste it here."]}};
+const CLAUDE_DIRECT=[["claude-opus-5-5","Opus 5.5 – 🧠 smartest"],["claude-sonnet-5-5","Sonnet 5.5 – 🙂 balanced"],["claude-haiku-5-5","Haiku 5.5 – ⚡ fastest"]];
+function directGroups(){const out=[];
+  if(KEYS.gemini)out.push({id:"api-gemini",name:"📱 Google · Gemini (your account)",ready:true,models:(KMODELS.gemini||[]).map(([id,n])=>["api-gemini:"+id,n+" – "+(/flash/.test(id)?"⚡ fast":"🧠 smart")])});
+  if(KEYS.claude)out.push({id:"api-claude",name:"📱 Claude (your account)",ready:true,models:CLAUDE_DIRECT.map(([id,n])=>["api-claude:"+id,n])});
+  if(KEYS.gpt)out.push({id:"api-gpt",name:"📱 ChatGPT (your account)",ready:true,models:(KMODELS.gpt||[]).map(id=>["api-gpt:"+id,id])});
+  return out.filter(g=>g.models.length)}
+const groups=()=>[...(aiOnline?MODEL_GROUPS:[]),...directGroups()];
+const anyConnected=()=>directGroups().length>0;
+const aiReady=()=>aiOnline||anyConnected();
+// a model the app can actually use right now (falls back to a connected account when the PC helper is off)
+function usable(sel,prefer){const all=groups().flatMap(g=>g.models).map(m=>m[0]);
+  if(all.includes(sel))return sel;
+  if(!aiOnline&&!sel.startsWith("api-")&&anyConnected()){const d=directGroups().flatMap(g=>g.models).map(m=>m[0]);
+    return d.find(m=>prefer.test(m))||d[0]}
+  return sel}
+
+function checkAI(){fetch(api("/api/health")).then(r=>r.ok).catch(()=>false).then(ok=>{const was=aiOnline;aiOnline=ok;if(ok&&!was)loadModels();if(was!==ok&&(view==="coach"||view==="wiz"))render()})}
+async function askAI(path,body,ms){let r;const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||300000);
+  try{r=await fetch(api(path),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body),signal:ctl.signal})}
+  catch(e){clearTimeout(t);aiOnline=false;throw new Error(e.name==="AbortError"?"The AI took too long. Try again.":OFFLINE_MSG)}
+  clearTimeout(t);aiOnline=true;const j=await r.json().catch(()=>({error:"Bad answer from the helper."}));
+  if(!r.ok||j.error)throw new Error(j.error||"Something went wrong.");return j}
+
+/* ---- your progress is also kept on the PC, so the PC page, the phone and any browser all share it ---- */
+let pushT=null,synced=false;
+function pushSoon(){if(!synced)return;clearTimeout(pushT);pushT=setTimeout(pushNow,700)}
+async function pushNow(){try{const r=await fetch(api("/api/data"),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({state:S})});
+  const j=await r.json();if(j&&j.newer)adopt(j.newer)}catch(e){}}
+function adopt(st){if(!st)return;S=st;fillS();saveLocal();if(!S.plan){W=restoreWiz();view="wiz"}else if(view==="wiz"&&!W)view="today";render()}
+const hasStuff=x=>x&&(x.plan||x.wiz||(x.profile&&x.profile.name));
+async function pullFromPC(){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),2500);
+  try{const r=await fetch(api("/api/data"),{signal:ctl.signal});const j=await r.json();clearTimeout(t);const st=j.state;synced=true;
+    if(st&&(st.saved||0)>(S.saved||0)&&hasStuff(st)){S=st;fillS();saveLocal();return true}
+    else if(hasStuff(S)&&(!st||(S.saved||0)>(st.saved||0)||!hasStuff(st))){if(!S.saved)S.saved=Date.now();saveLocal();pushNow()}}
+  catch(e){clearTimeout(t)}}
+// phone links (QR codes) for this PC's helper
+let PHONE=null;
+function loadPhone(){if(FROM_PC||PHONE)return;fetch(api("/api/phone")).then(r=>r.json()).then(j=>{PHONE=j.links||[];if(view==="me")render()}).catch(()=>{})}
+function phoneCard(){if(FROM_PC)return `<div class="card"><h3>✳ Using your PC's Claude</h3><p class="muted">This phone uses the Claude account on your PC – no key needed. Your progress is shared with the PC too. The PC must be on${PK?"":""}.</p></div>`;
+  if(!aiOnline)return "";if(!PHONE){loadPhone();return ""}if(!PHONE.length)return "";
+  return `<div class="card"><h3>📱 Use your Claude on your phone – no key</h3>
+   <p class="muted">Scan with your phone camera. The phone then uses the Claude account on this PC, and shares the same progress. Keep this PC on.</p>
+   <div class="row" style="gap:22px;flex-wrap:wrap;align-items:flex-start">${PHONE.map(l=>`<div style="text-align:center"><div style="background:#fff;border-radius:12px;padding:6px;display:inline-block">${l.qr}</div>
+    <div style="margin-top:6px"><b>${l.kind==="wifi"?"🏠 At home (same Wi-Fi)":"🌍 Anywhere (Tailscale on)"}</b></div>
+    <div class="muted" style="font-size:12px;word-break:break-all;max-width:240px">${esc(l.url)}</div></div>`).join("")}</div>
+   <p class="muted" style="font-size:14px">iPhone: open the link in Safari → Share → <b>Add to Home Screen</b>. Don't share this link – it opens your coach.</p></div>`}
+
+/* one question to one model. model = "claude:sonnet" (PC helper) or "api-claude:…", "api-gpt:…", "api-gemini:…" (straight from this device) */
+async function llm(system,prompt,model,o){o=o||{};const imgs=o.images||[];
+  if(!model.startsWith("api-"))return (await askAI("/api/ask",{system,prompt,model,images:imgs,effort:o.effort||"low"},o.ms||320000)).text;
+  const [prov,...rest]=model.split(":"),name=rest.join(":"),key=KEYS[prov.slice(4)];
+  if(!key)throw new Error("That AI isn't connected any more. Connect it in 👤 Me.");
+  const parts=imgs.map(u=>{const m=String(u).match(/^data:(image\/[a-z]+);base64,(.+)$/);return m?{type:m[1],data:m[2],url:u}:null}).filter(Boolean);
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),o.ms||320000);
+  const call=async(url,init)=>{let r;try{r=await fetch(url,{...init,signal:ctl.signal})}
+      catch(e){throw new Error(e.name==="AbortError"?"The AI took too long. Try again.":"No internet, or the AI can't be reached right now.")}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const m=(j.error&&(j.error.message||j.error))||r.statusText;
+      if(r.status===401||r.status===403)throw new Error(`Your ${PROV[prov.slice(4)].short} key was refused. Reconnect it in 👤 Me.`);
+      if(r.status===429)throw new Error(`${PROV[prov.slice(4)].short} says: too many requests or no credit left. Wait a bit, or add credit.`);
+      throw new Error(String(m).slice(0,300))}
+    return j};
+  try{
+    if(prov==="api-claude"){
+      const body={model:name,max_tokens:16000,system,output_config:{effort:o.effort||"low"},
+        messages:[{role:"user",content:[...parts.map(p=>({type:"image",source:{type:"base64",media_type:p.type,data:p.data}})),{type:"text",text:prompt}]}]};
+      const h={"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+      if(!/haiku/.test(name)){body.fallbacks="default";h["anthropic-beta"]="server-side-fallback-2026-07-01"} // a declined answer gets retried on a backup model
+      const j=await call("https://api.anthropic.com/v1/messages",{method:"POST",headers:h,body:JSON.stringify(body)});
+      if(j.stop_reason==="refusal")throw new Error("Claude didn't answer that one. Try saying it another way.");
+      return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim()}
+    if(prov==="api-gpt"){
+      const j=await call("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},
+        body:JSON.stringify({model:name,messages:[{role:"system",content:system},{role:"user",content:[{type:"text",text:prompt},...parts.map(p=>({type:"image_url",image_url:{url:p.url}}))]}]})});
+      return String(((j.choices||[])[0]||{}).message?.content||"").trim()}
+    if(prov==="api-gemini"){
+      const j=await call(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},
+        body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[...parts.map(p=>({inline_data:{mime_type:p.type,data:p.data}})),{text:prompt}]}],generationConfig:{maxOutputTokens:65536}})});
+      const c=(j.candidates||[])[0];const txt=c&&c.content?(c.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join(""):"";
+      if(!txt)throw new Error("Gemini didn't answer. Try again.");return txt.trim()}
+    throw new Error("Unknown AI.")}
+  finally{clearTimeout(t)}}
+
+/* check a pasted key and remember which models it can use */
+async function connectKey(prov,key){key=key.trim();if(key.length<20)throw new Error("That doesn't look like a key. Copy the whole thing.");
+  const get=async(url,h)=>{let r;try{r=await fetch(url,{headers:h})}catch(e){throw new Error("Can't reach "+PROV[prov].short+". Check your internet.")}
+    if(r.status===401||r.status===403||r.status===400)throw new Error("That key didn't work. Copy it again (the whole thing).");
+    if(!r.ok)throw new Error(PROV[prov].short+" said: "+r.status);return r.json()};
+  if(prov==="claude")await get("https://api.anthropic.com/v1/models",{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
+  if(prov==="gpt"){const j=await get("https://api.openai.com/v1/models",{authorization:"Bearer "+key});
+    const ids=(j.data||[]).map(m=>m.id).filter(id=>/^(gpt-|o\d)/.test(id)&&!/audio|realtime|tts|transcribe|image|search|instruct|codex|\d{4}-\d\d-\d\d|embedding|oss/.test(id));
+    const v=id=>parseFloat((id.match(/gpt-(\d+(?:\.\d+)?)/)||[0,0])[1]);
+    ids.sort((a,b)=>v(b)-v(a)||(/mini|nano/.test(a)?1:0)-(/mini|nano/.test(b)?1:0)||a.localeCompare(b));
+    if(!ids.length)throw new Error("This key has no chat models.");KMODELS.gpt=ids.slice(0,8)}
+  if(prov==="gemini"){const j=await get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{"x-goog-api-key":key});
+    const skip=/embed|tts|image|vision|live|audio|aqa|learnlm|robotics|computer|nano|veo|imagen|native/;
+    const ms=(j.models||[]).map(m=>[String(m.name).replace("models/",""),m.displayName||m.name,m.supportedGenerationMethods||[]])
+      .filter(([id,,g])=>id.startsWith("gemini-")&&g.includes("generateContent")&&!skip.test(id));
+    const v=id=>parseFloat((id.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]);
+    ms.sort((a,b)=>v(b[0])-v(a[0])||(/preview|exp/.test(a[0])?1:0)-(/preview|exp/.test(b[0])?1:0)||(/flash/.test(a[0])?0:1)-(/flash/.test(b[0])?0:1));
+    if(!ms.length)throw new Error("This key has no Gemini models.");KMODELS.gemini=ms.slice(0,10).map(([id,n])=>[id,n])}
+  KEYS[prov]=key;saveKeys()}
+function connectBox(prov,after){const P=PROV[prov];
+  const m=modal(`<h2><span class="plogo" style="background:${P.color}">${P.logo}</span> Connect ${esc(P.name)}</h2>
+   <ol style="line-height:1.7;margin:10px 0 14px 20px">${P.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+   <a class="btn big" href="${P.url}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:${P.color}">Open ${esc(P.short)} ↗</a>
+   <input id="ckey" placeholder="Paste your key here (${P.ph})" style="width:100%;margin-top:14px" autocomplete="off">
+   <div class="err" id="cerr" style="display:none"></div>
+   <p class="muted" style="font-size:13px">🔒 The key stays on this device only. It is not in your backups.${P.free?"":" Uses your own credit (a coach chat costs about 1 cent)."}</p>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-close>Cancel</button><button class="btn green" id="cok">Connect</button></div>`);
+  $("cok").onclick=async()=>{const b=$("cok");b.disabled=true;b.textContent="Checking…";
+    try{await connectKey(prov,$("ckey").value);m.remove();confetti(50);toast("✅ "+P.short+" connected");
+      const first=directGroups().find(g=>g.id==="api-"+prov).models;
+      if(!aiOnline||!coachModel.startsWith("api-")){setCoachModel((first.find(x=>/sonnet|flash|mini/.test(x[0]))||first[0])[0]);setPlanModel((first.find(x=>/opus|pro|gpt-\d/.test(x[0])&&!/mini/.test(x[0]))||first[0])[0])}
+      after?after():render()}
+    catch(e){$("cerr").style.display="";$("cerr").textContent="😕 "+e.message;b.disabled=false;b.textContent="Connect"}}}
+function connectButtons(){return `<div class="connects">${Object.entries(PROV).map(([k,P])=>KEYS[k]?
+  `<div class="cbtn on"><span class="plogo" style="background:${P.color}">${P.logo}</span><b>${esc(P.short)}</b> ✅ connected<button class="btn ghost sm" data-unlink="${k}" style="margin-left:auto">Disconnect</button></div>`:
+  `<button class="cbtn" data-link="${k}"><span class="plogo" style="background:${P.color}">${P.logo}</span>${k==="gemini"?"Continue with <b>Google</b>":"Connect <b>"+esc(P.short)+"</b>"}<span class="muted" style="margin-left:auto;font-size:13px">${P.free?"free":"your credit"}</span></button>`).join("")}</div>`}
+function bindConnect(){document.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>connectBox(b.dataset.link));
+  document.querySelectorAll("[data-unlink]").forEach(b=>b.onclick=()=>{if(!confirm("Disconnect "+PROV[b.dataset.unlink].short+" from this device?"))return;
+    delete KEYS[b.dataset.unlink];delete KMODELS[b.dataset.unlink];saveKeys();render()})}
+
+const allModels=()=>groups().flatMap(g=>g.models);
+const modelName=id=>{const m=allModels().find(m=>m[0]===id);return m?m[1].split(" – ")[0]:id.split(":").pop()};
+function modelOptions(sel){return groups().map(g=>`<optgroup label="${esc(g.name)}">${g.models.map(([id,l])=>`<option value="${esc(id)}" ${id===sel?"selected":""}>${esc(l)}</option>`).join("")}${
+  g.id==="gemini"?`<option value="gemini:__key">${g.ready?"🔑 Change Gemini key…":"🔑 Add Gemini (free key)…"}</option>`:""}</optgroup>`).join("")+
+  `<option value="__connect">🔗 Connect Google / Claude / ChatGPT…</option>`+
+  (allModels().some(m=>m[0]===sel)?"":`<option value="${esc(sel)}" selected>${esc(modelName(sel))}</option>`)}
+function loadModels(){fetch(api("/api/models")).then(r=>r.json()).then(j=>{if(j.groups){MODEL_GROUPS=j.groups;if(view==="coach"||view==="wiz")render()}}).catch(()=>{})}
+function bindModelSelect(id,get,set){const el=$(id);if(!el)return;el.onchange=()=>{if(el.value==="gemini:__key"){el.value=get();return geminiKeyBox(set)}
+  if(el.value==="__connect"){el.value=get();return go("me")}set(el.value);render()}}
+function geminiKeyBox(set){const m=modal(`<h2>✨ Add Gemini</h2><ol style="line-height:1.6;margin:10px 0 14px 20px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--yellow)">aistudio.google.com/apikey</a> and sign in.</li><li>Click <b>Create API key</b> and copy it.</li><li>Paste it here. It's free.</li></ol>
+  <input id="gkey" placeholder="AIza…" style="width:100%"><div class="err" id="gerr" style="display:none"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-close>Cancel</button><button class="btn green" id="gok">Save key</button></div>`);
+  $("gok").onclick=async()=>{const b=$("gok");b.disabled=true;b.textContent="Checking…";
+    try{const j=await askAI("/api/gemini-key",{key:$("gkey").value},60000);MODEL_GROUPS=j.groups;const g=j.groups.find(g=>g.id==="gemini");
+      if(g&&g.models[0])set((g.models.find(x=>/flash/.test(x[0]))||g.models[0])[0]);m.remove();toast("✨ Gemini is ready");render()}
+    catch(e){$("gerr").style.display="";$("gerr").textContent="😕 "+e.message;b.disabled=false;b.textContent="Save key"}}}
+const setCoachModel=v=>{coachModel=v;localStorage.setItem("fitq_model",v)};
+const setPlanModel=v=>{planModel=v;localStorage.setItem("fitq_planmodel",v)};
+
+/* ---- the prompts (same on PC and phone) ---- */
+function firstJSON(t){t=String(t||"");for(let s=t.indexOf("{");s>=0;s=t.indexOf("{",s+1)){let d=0,q=false,e=false;
+  for(let i=s;i<t.length;i++){const c=t[i];if(q){if(e)e=false;else if(c==="\\")e=true;else if(c==='"')q=false;continue}
+    if(c==='"')q=true;else if(c==="{")d++;else if(c==="}"&&--d===0){try{const o=JSON.parse(t.slice(s,i+1));if(o&&typeof o==="object"&&!Array.isArray(o))return o}catch(x){}break}}}
+  return null}
+const str=(v,n)=>String(v??"").trim().slice(0,n);
+const int=(v,lo,hi,d)=>{const n=parseInt(parseFloat(v));return isNaN(n)?d:Math.max(lo,Math.min(hi,n))};
+const SAFETY=`SAFETY (always):
+- You are a fitness coach, not a doctor. If they mention pain (not normal muscle soreness), dizziness, chest pain, an injury or an
+  illness, tell them to stop that exercise and see a doctor/physio. Sharp pain = stop.
+- If they are under 18: bodyweight and light weights with perfect form, no max lifts, NO calorie cutting or diets, just eat normal
+  healthy meals, sleep 8-10h. Never shame bodies. Never suggest supplements beyond plain food/protein from food for teens.
+- If age, height or weight is "don't know", work without it, and add one short tip on how to find it out (e.g. stand against a wall
+  and mark your height, a bathroom scale, ask a parent).`;
+const PLAN_SYSTEM=`You are a friendly, expert personal trainer inside the Fit Quest app. The goal is DISCIPLINE: a plan small enough
+that they actually do it every day, so it becomes a habit. Make the first week EASY (they must win early); it gets harder later.
+
+You get their answers (some may be "don't know") and maybe photo(s) of their arm/bicep or body.
+- If there's a photo: look honestly. Say what you see (rough build, visible muscle, beginner/intermediate look) in a kind, encouraging
+  way, and what to focus on. Say clearly a photo can't measure exactly. No body shaming. If no photo, "photo_notes" is "".
+- Match the equipment they have. Exercises must be real, safe and well known. 4-6 exercises per workout day.
+- Rest days get 1-2 tiny "active" things (walk, stretch).
+- Plain, simple English. Short sentences. Encouraging, not cheesy.
+
+${SAFETY}
+
+Reply with ONLY one JSON object, no markdown fences, no text before or after. Keys:
+"summary": 2-3 sentences about where they are now (use their real numbers if known),
+"photo_notes": 1-4 sentences about the photo, or "",
+"goal_line": one short motivating line about their goal,
+"week": exactly 7 items, Monday first, each {"day":"Mon","type":"workout"|"rest","title":"Arms & Chest","exercises":[
+   {"emoji":"💪","name":"Push-ups","sets":3,"reps":"8","rest":60,"how":"1-2 short form cues","easier":"easier version"}]},
+   (on rest days "exercises" are 1-2 light things like {"emoji":"🚶","name":"Walk","sets":1,"reps":"15 min","rest":0,...}),
+"habits": 3-5 daily habits, each {"emoji":"💧","text":"Drink 6 glasses of water"} (max 6 words),
+"starter": the first tiny quick-win mission for RIGHT NOW (2-5 min): {"text":"max 8 words","how":"1-2 sentences","mins":3},
+"unknown_tips": tips for the "don't know" answers (short strings, [] if none),
+"first_message": 2-3 sentences from you, the coach: honest hype, then tell them to do the starter mission right now.`;
+const COACH_SYSTEM=`You are the personal fitness coach inside the Fit Quest app. Your job: keep ONE person disciplined and training.
+You see their profile, their weekly plan, today's progress, their streak/XP, weight log, logged activities, your memory notes and the chat.
+- Be short and concrete: max ~110 words unless they ask for more. Plain simple English, short sentences.
+- Always end with ONE clear tiny action they can do in the next 10 minutes.
+- If they don't feel like it: be warm, NOT preachy. Shrink it ("just do 1 set", "just put your shoes on"), use their real streak/numbers.
+- If they send a photo: look carefully. For a bicep/body photo: honest, kind notes on what you see and what to train; a photo can't
+  measure exactly. For a form photo: point out 1-2 fixes. Compare with older photos only if they describe or send them.
+- If they ask for extra work, a challenge, or a change: propose small missions to add.
+- Food questions: simple, normal food advice. Never extreme diets.
+- Never invent that they did something.
+
+SAVING WHAT THEY DID: you can write to their Fit Quest progress. When they tell you something they ALREADY did ("I did 30 push-ups",
+"ran 2 km this morning", "drank my water", "I weigh 70 kg now", "I played football yesterday"), put it in "log" so the app saves it:
+- Only what they clearly said they did (past tense). Never plans ("I will…"), never guesses. If the amount is unclear, log what you know.
+- Matches an exercise in TODAY's plan → {"type":"plan","exercise":"<exact name from today's plan>","sets":<number of sets they did>}
+- Matches a daily habit → {"type":"habit","habit":"<exact habit text>"}
+- Matches an open mission → {"type":"mission","mission":"<exact mission text>"}
+- Body weight → {"type":"weight","kg":<number, convert lb to kg>}
+- Anything else (sport, walk, extra exercise) → {"type":"activity","emoji":"🏃","name":"Running","amount":"2 km","mins":15,"date":"YYYY-MM-DD"}
+  (mins = your honest estimate; "date" only if it was not today, max 7 days back, use TODAY'S DATE from the background).
+- Don't log the same thing twice: check what is already logged/done today.
+- In "reply", say in a few words what you saved ("Saved ✅ 30 push-ups"), then coach as usual.
+
+${SAFETY}
+
+Reply with ONLY one JSON object, no markdown fences:
+{"reply": "your message (you may use **bold**, line breaks, '- ' bullets and '1. ' numbered lines)",
+ "missions": [optional small missions to add, each {"text": max 8 words, "how": "1-2 sentences", "mins": number}],
+ "log": [things they did, see above] }
+Use [] for "missions" or "log" when there are none.`;
+const MEMORY_SYSTEM=`You keep the long-term MEMORY notes for an AI fitness coach. Older chat messages get folded into these notes and then
+forgotten, so keep every fact that could matter later. Merge the CURRENT MEMORY with the OLDER CHAT MESSAGES.
+Sections (skip empty ones), short '- ' bullets: **About them** (body, limits, injuries, likes/dislikes, schedule, mood patterns),
+**Progress** (lifts, reps, weights, wins), **Changes to the plan**, **Problems**, **Remember** (anything they asked to remember).
+Max ~400 words. Reply with ONLY the new memory text.`;
+function profileText(p){p=p||{};const f=k=>str(p[k],200)||"don't know";
+  return `Name: ${f("name")}\nAge: ${f("age")}\nHeight: ${f("height")}\nWeight: ${f("weight")}\nSex: ${f("sex")}\nTraining experience: ${f("level")}\nGoals (one or more): ${f("goal")}\nEquipment: ${f("equip")}\nDays per week: ${f("days")}\nMinutes per workout (any of these): ${f("mins")}\nWhen they can train: ${f("when")}\nOther notes: ${str(p.notes,1500)||"-"}`}
+const cleanMissions=(a,lim)=>(Array.isArray(a)?a:[]).filter(m=>m&&str(m.text,80)).map(m=>({text:str(m.text,80),how:str(m.how,400),mins:int(m.mins,1,90,5)})).slice(0,lim||8);
+const cleanEx=a=>(Array.isArray(a)?a:[]).filter(e=>e&&str(e.name,60)).map(e=>({emoji:str(e.emoji,4)||"💪",name:str(e.name,60),sets:int(e.sets,1,10,3),reps:str(e.reps,20)||"10",rest:int(e.rest,0,300,60),how:str(e.how,300),easier:str(e.easier,160)})).slice(0,8);
+async function aiPlan(profile,images,model){
+  const prompt=(images.length?`[They attached ${images.length} photo(s) - probably their bicep/arm or body. Look carefully.]\n`:"")+"THEIR ANSWERS:\n"+profileText(profile);
+  const j=firstJSON(await llm(PLAN_SYSTEM,prompt,model,{images,effort:"medium",ms:430000}));if(!j)throw new Error("The AI's answer came back broken. Try again.");
+  const raw=Array.isArray(j.week)?j.week:[];
+  const week=DAYN.map((d,i)=>{const x=raw[i]||{},ex=cleanEx(x.exercises),type=x.type==="workout"&&ex.length?"workout":"rest";
+    return {day:d.slice(0,3),type,title:str(x.title,40)||(type==="rest"?"Rest day":"Workout"),exercises:ex}});
+  if(!week.some(d=>d.type==="workout"))throw new Error("The AI didn't make any workouts. Try again.");
+  const st=cleanMissions([j.starter],1);
+  return {summary:str(j.summary,700),photo_notes:str(j.photo_notes,900),goal_line:str(j.goal_line,200),week,
+    habits:(Array.isArray(j.habits)?j.habits:[]).filter(h=>h&&str(h.text,60)).map(h=>({emoji:str(h.emoji,4)||"✅",text:str(h.text,60)})).slice(0,6),
+    starter:st[0]||null,unknown_tips:(Array.isArray(j.unknown_tips)?j.unknown_tips:[]).map(x=>str(x,200)).filter(Boolean).slice(0,6),first_message:str(j.first_message,800)}}
+async function aiCoach(history,message,images,model){
+  let ctx="PROFILE:\n"+profileText(S.profile)+"\n\n"+summaryText();
+  if(S.memory)ctx+="\n\nYOUR MEMORY NOTES (from older chat - trust them):\n"+str(S.memory,6000);
+  const convo=history.filter(h=>h.text).slice(-40).map(h=>`${h.role==="user"?"Them":"Coach"}: ${str(h.text,4000)}`).join("\n\n");
+  let msg=str(message,8000)||"What do you think of this?";if(images.length)msg=`[They attached ${images.length} photo(s) - look at them carefully.]\n`+msg;
+  const prompt=`THEIR NEW MESSAGE (answer this - everything below is background):\n${msg}\n\n======== BACKGROUND ========\n${ctx}\n\nCHAT SO FAR:\n${convo||"(none)"}\n======== NEW MESSAGE (answer this) ========\nThem: ${msg}`;
+  const text=await llm(COACH_SYSTEM,prompt,model,{images,ms:320000}),j=firstJSON(text);
+  if(!j)return {reply:text.trim(),missions:[],log:[]};
+  return {reply:str(j.reply,8000)||text,missions:cleanMissions(j.missions),log:(Array.isArray(j.log)?j.log:[]).filter(x=>x&&typeof x==="object").slice(0,12)}}
+async function aiMemory(messages,model){const convo=messages.filter(m=>m.text).slice(-40).map(m=>`${m.role==="user"?"Them":"Coach"}: ${str(m.text,3000)}`).join("\n\n");
+  return str(await llm(MEMORY_SYSTEM,`CURRENT MEMORY:\n${str(S.memory,6000)||"(empty)"}\n\nOLDER CHAT MESSAGES TO FOLD IN:\n${convo.slice(0,50000)}`,model,{ms:200000}),6000)}
+
+/* ---- the coach saves what you did ---- */
+function dayLog(d){return S.log[d]||(S.log[d]={sets:{},skip:[],hab:[],tiny:0,done:false})}
+function giveXP(d,n,why){if(!n)return;if(d===today())return addXP(n,why);S.xp+=n;S.xpDays[d]=(S.xpDays[d]||0)+n;S.stats.best=Math.max(S.stats.best,streak());save()}
+function takeXP(d,n){S.xp=Math.max(0,S.xp-n);S.xpDays[d]=Math.max(0,(S.xpDays[d]||0)-n);if(!S.xpDays[d])delete S.xpDays[d]}
+const same=(a,b)=>{a=String(a||"").toLowerCase().trim();b=String(b||"").toLowerCase().trim();return a&&b&&(a===b||a.includes(b)||b.includes(a))};
+function logOne(it){const T=today();
+  if(it.type==="activity"){let d=/^\d{4}-\d\d-\d\d$/.test(it.date||"")?it.date:T;const back=(new Date(T)-new Date(d))/864e5;if(!(back>=0&&back<=7))d=T;
+    const L=dayLog(d);L.extra=L.extra||[];const mins=int(it.mins,1,300,10),used=L.extra.reduce((a,x)=>a+(x.xp||0),0);
+    const xp=Math.max(0,Math.min(5+Math.round(mins/3),20,40-used)),e={id:Date.now()+Math.random(),emoji:str(it.emoji,4)||"🏅",name:str(it.name,60)||"Activity",amount:str(it.amount,40),mins,xp};
+    L.extra.push(e);giveXP(d,xp,e.name);return {t:"activity",d,id:e.id,xp,label:`${e.emoji} ${e.name}${e.amount?" · "+e.amount:""}${d!==T?" ("+d.slice(5)+")":""}`}}
+  if(it.type==="plan"){const exs=todayPlan().exercises,i=exs.findIndex(e=>same(e.name,it.exercise));if(i<0)return logOne({...it,type:"activity",name:it.exercise,amount:it.sets?it.sets+" sets":""});
+    const t=TL(),ex=exs[i],prev=t.sets[i]||0,to=Math.min(ex.sets,prev+int(it.sets,1,10,ex.sets));if(to<=prev)return null;
+    let xp=0;for(let k=prev+1;k<=to;k++)xp+=k>=ex.sets?10:2;
+    t.sets[i]=to;S.stats.sets+=to-prev;if(to>=ex.sets)S.stats.exDone++;const wasSkip=t.skip.includes(i);t.skip=t.skip.filter(x=>x!==i);
+    let wd=null;if(curEx()<0&&!t.done){t.done=true;wd=todayPlan().type;if(wd==="workout"){S.stats.workouts++;xp+=30}else xp+=10;setTimeout(()=>confetti(160),300)}
+    giveXP(T,xp,ex.name);return {t:"plan",d:T,i,prev,to,full:ex.sets,wasSkip,wd,xp,label:`${ex.emoji} ${ex.name} · ${to}/${ex.sets} sets`}}
+  if(it.type==="habit"){const i=S.plan.habits.findIndex(h=>same(h.text,it.habit)),t=TL();if(i<0||t.hab.includes(i))return null;
+    t.hab.push(i);giveXP(T,5,"habit");return {t:"habit",d:T,i,xp:5,label:`${S.plan.habits[i].emoji} ${S.plan.habits[i].text}`}}
+  if(it.type==="mission"){const m=S.missions.find(m=>!m.done&&same(m.text,it.mission));if(!m)return null;
+    m.done=true;m.d=T;m.xp=m.starter?15:10;giveXP(T,m.xp,"mission");return {t:"mission",d:T,id:m.id,xp:m.xp,label:`🎯 ${m.text}`}}
+  if(it.type==="weight"){const kg=Math.round(parseFloat(it.kg)*10)/10;if(!(kg>=20&&kg<=250))return null;
+    const old=S.weights.find(w=>w.d===T),xp=S.weights.length?0:10;S.weights=S.weights.filter(w=>w.d!==T);S.weights.push({d:T,kg});
+    giveXP(T,xp,"weigh-in");const lb=S.profile.wunit==="lb";return {t:"weight",d:T,old:old?old.kg:null,xp,label:`⚖️ ${(lb?kg/0.4536:kg).toFixed(1)} ${lb?"lb":"kg"}`}}
+  return null}
+function applyLog(items){const out=[];for(const it of items||[]){try{const r=logOne(it);if(r)out.push(r)}catch(e){console.warn(e)}}
+  if(out.length){save();checkBadges();updateTop();ding(880)}return out}
+function undoLog(list){for(const r of [...list].reverse()){const L=S.log[r.d];if(!L)continue;
+  if(r.t==="activity")L.extra=(L.extra||[]).filter(x=>x.id!==r.id);
+  if(r.t==="plan"){L.sets[r.i]=r.prev;S.stats.sets-=r.to-r.prev;if(r.to>=r.full&&r.prev<r.full)S.stats.exDone--;if(r.wasSkip)L.skip.push(r.i);
+    if(r.wd){L.done=false;if(r.wd==="workout")S.stats.workouts--}}
+  if(r.t==="habit")L.hab=L.hab.filter(x=>x!==r.i);
+  if(r.t==="mission"){const m=S.missions.find(m=>m.id===r.id);if(m)m.done=false}
+  if(r.t==="weight"){S.weights=S.weights.filter(w=>w.d!==r.d);if(r.old)S.weights.push({d:r.d,kg:r.old})}
+  takeXP(r.d,r.xp||0)}
+  save();updateTop()}
+
+/* ================= wizard ================= */
+const DK="don't know";
+const Q=[
+ {k:"name",e:"👋",q:"Hey! What should I call you?",type:"text",ph:"Your name"},
+ {k:"age",e:"🎂",q:"How old are you?",type:"num",unit:"years"},
+ {k:"height",e:"📏",q:"How tall are you?",type:"height"},
+ {k:"weight",e:"⚖️",q:"How much do you weigh?",type:"weight"},
+ {k:"sex",e:"🙂",q:"You are…",type:"pick",opts:[["👦","Male"],["👧","Female"],["🙂","Rather not say"]]},
+ {k:"level",e:"🏃",q:"How much do you work out now?",type:"pick",opts:[["🛋️","Never"],["🌱","Sometimes"],["💪","2-3 times a week"],["🔥","Most days"]]},
+ {k:"goal",e:"🎯",q:"What are your goals? (pick all)",type:"multi",opts:[["💪","Bigger arms & muscle"],["🏋️","Get stronger"],["🔥","Lose fat"],["⚡","Fitter, more energy"],["🏆","Look athletic"]]},
+ {k:"equip",e:"🧰",q:"What can you use? (pick all)",type:"multi",opts:[["🤸","Nothing – just me"],["🏋️","Dumbbells"],["🪜","Pull-up bar"],["🎗️","Resistance bands"],["🏢","A full gym"]]},
+ {k:"days",e:"📅",q:"How many days a week can you train?",type:"pick",opts:[["2️⃣","2 days"],["3️⃣","3 days"],["4️⃣","4 days"],["5️⃣","5 days"],["6️⃣","6 days"]]},
+ {k:"mins",e:"⏱️",q:"How long can you train? (pick all that fit)",type:"multi",opts:[["⚡","10 min"],["🙂","20 min"],["💪","30 min"],["🔥","45 min"],["🦍","60 min"]]},
+ {k:"when",e:"🕐",q:"When can you usually train? (pick all)",type:"multi",opts:[["🌅","Morning (6-10)"],["☀️","Midday (11-2)"],["🌤️","Afternoon (3-6)"],["🌆","Evening (6-9)"],["🌙","Night (after 9)"]]},
+ {k:"photo",e:"📸",q:"Send a picture of your bicep",type:"photo"},
+ {k:"go",e:"🤖",q:"Who should make your plan?",type:"go"}];
+let W=null;
+function startWiz(keep){const m={};if(keep)Q.filter(x=>x.type==="multi").forEach(x=>{const v=S.profile[x.k];m[x.k]=v&&v!==DK?v.split(", ").filter(t=>x.opts.some(o=>o[1]===t)):[]});
+  W={i:0,ans:keep?{...S.profile}:{},imgs:[],hunit:S.profile.hunit||"cm",wunit:S.profile.wunit||"kg",m};go("wiz")}
+function stopWiz(){const single=W&&W.single;W=null;if(!single){delete S.wiz;save()}go(single?"me":"today")}
+function keepWiz(){if(!W||W.single)return;S.wiz={i:W.i,ans:W.ans,m:W.m,hunit:W.hunit,wunit:W.wunit};if(W.ans.name&&W.ans.name!==DK&&!S.plan)S.profile.name=W.ans.name;save()}
+function restoreWiz(){const w=S.wiz;return w?{i:Math.min(w.i||0,Q.length-1),ans:w.ans||{},m:w.m||{},hunit:w.hunit||"cm",wunit:w.wunit||"kg",imgs:[]}:null}
+function answer(v){const q=Q[W.i];W.ans[q.k]=v;
+  if(W.single){S.profile={...S.profile,...W.ans};delete S.profile.go;
+    if(q.k==="weight"&&S.profile.weightKg&&!S.weights.some(w=>w.d===today()))S.weights.push({d:today(),kg:S.profile.weightKg});
+    save();W=null;toast("✅ Saved");return go("me")}
+  W.i++;keepWiz();render()}
+// Me → ✏️ change one answer (no new plan)
+function editOne(k){startWiz(true);W.single=true;W.i=Q.findIndex(x=>x.k===k);render()}
+function renderWiz(){
+  if(!W)W=restoreWiz()||{i:0,ans:{},imgs:[],hunit:"cm",wunit:"kg",m:{}};
+  const q=Q[W.i],pct=Math.round(W.i/(Q.length-1)*100);
+  const sel=W.m[q.k]=W.m[q.k]||[];
+  let body="";
+  const dk=`<button class="dk" id="dk">🤷 Don't know</button>`;
+  if(q.type==="text")body=`<div class="numin"><input id="v" style="width:320px;font-size:22px" placeholder="${q.ph}" value="${esc(W.ans[q.k]&&W.ans[q.k]!==DK?W.ans[q.k]:"")}"></div><button class="btn big" id="nx">Next →</button><br><button class="dk" id="dk">Skip</button>`;
+  if(q.type==="num")body=`<div class="numin"><input id="v" type="number" inputmode="numeric" min="5" max="100" value="${esc(parseInt(W.ans.age)||"")}"><span class="muted" style="font-size:20px">${q.unit}</span></div><button class="btn big" id="nx">Next →</button><br>${dk}`;
+  if(q.type==="height")body=`<div class="unit"><button data-u="cm" class="${W.hunit==="cm"?"on":""}">cm</button><button data-u="ft" class="${W.hunit==="ft"?"on":""}">feet + inches</button></div>
+    <div class="numin">${W.hunit==="cm"?`<input id="v" type="number" placeholder="170"><span class="muted" style="font-size:20px">cm</span>`:
+     `<input id="v" type="number" placeholder="5"><span class="muted">ft</span><input id="v2" type="number" placeholder="7"><span class="muted">in</span>`}</div>
+    <button class="btn big" id="nx">Next →</button><br>${dk}`;
+  if(q.type==="weight")body=`<div class="unit"><button data-u="kg" class="${W.wunit==="kg"?"on":""}">kg</button><button data-u="lb" class="${W.wunit==="lb"?"on":""}">lb</button></div>
+    <div class="numin"><input id="v" type="number" placeholder="${W.wunit==="kg"?"60":"130"}"><span class="muted" style="font-size:20px">${W.wunit}</span></div>
+    <button class="btn big" id="nx">Next →</button><br>${dk}`;
+  if(q.type==="pick")body=`<div class="opts">${q.opts.map(([e,t])=>`<button class="opt ${W.ans[q.k]===t?"sel":""}" data-v="${esc(t)}"><span class="e">${e}</span>${esc(t)}</button>`).join("")}</div>${dk}`;
+  if(q.type==="multi")body=`<div class="opts">${q.opts.map(([e,t])=>`<button class="opt ${sel.includes(t)?"sel":""}" data-m="${esc(t)}"><span class="e">${e}</span>${esc(t)}</button>`).join("")}</div>
+    <button class="btn big" id="nx" ${sel.length?"":"disabled"}>Next →</button>${q.opts.length>2?` <button class="btn ghost big" id="all">✅ All of them</button>`:""}<br>${dk}`;
+  if(q.type==="photo")body=`<p class="muted">Flex your arm and take a photo in good light. The AI looks at it and tells you where you're at. Optional, and it stays on this PC.</p>
+    <div class="drop" id="drop">📷 <b>Click to add a photo</b><br><span style="font-size:14px">or drag it here · or paste it (Ctrl+V) · up to 2</span></div>
+    <div class="thumbs">${W.imgs.map((p,i)=>`<div class="th"><img src="${p.thumb}"><button class="x" data-rm="${i}">×</button></div>`).join("")}</div>
+    <button class="btn big" id="nx">${W.imgs.length?"Next →":"Skip for now →"}</button>`;
+  if(q.type==="go")body=`<div class="card" style="text-align:left;margin-top:20px">
+     <b>Your answers</b><div class="muted" style="margin-top:6px;line-height:1.7">${Q.filter(x=>!["photo","go"].includes(x.type)).map(x=>`${x.e} ${esc(W.ans[x.k]||DK)}`).join(" · ")}${W.imgs.length?` · 📸 ${W.imgs.length} photo`:""}</div>
+     <textarea id="notes" style="width:100%;margin-top:12px;min-height:70px" placeholder="Anything else? (injuries, sports you play, what you like…) – optional">${esc(W.ans.notes||"")}</textarea></div>
+    ${aiReady()?`<div class="row" style="justify-content:center;margin:6px 0 16px"><span>AI:</span><select id="pmodel">${modelOptions(usable(planModel,/opus|pro/))}</select></div>
+      <button class="btn big" id="mk">✨ Make my plan</button><br><button class="dk" id="loc">Make a basic plan without AI</button>`:
+      `<div class="err" style="text-align:left">${aiOnline===null?"Checking for the AI helper…":esc(OFFLINE_MSG)+" You can still make a basic plan now."}</div>${aiOnline===false?connectButtons():""}
+      <div style="margin-top:16px"><button class="btn big" id="loc">Make a basic plan now</button></div>`}
+    <div class="err" id="werr" style="display:none;text-align:left"></div>`;
+  return `<div class="wiz">${W.single?`<p class="muted">✏️ Change one answer</p>`:`<div class="prog"><div style="width:${pct}%"></div></div>`}
+    <div class="big-emoji">${q.e}</div><h1>${q.q}</h1>${body}
+    ${W.single?`<div style="margin-top:22px"><button class="dk" id="cx" style="border:0">Cancel</button></div>`:
+     W.i>0?`<div style="margin-top:22px"><button class="dk" id="bk" style="border:0">← Back</button>${S.plan?` <button class="dk" id="cx" style="border:0">Cancel</button>`:""}</div>`:S.plan?`<div style="margin-top:22px"><button class="dk" id="cx" style="border:0">Cancel</button></div>`:""}</div>`;
+}
+function bindWiz(){
+  const q=Q[W.i],v=$("v");
+  if(v){v.focus();v.onkeydown=e=>{if(e.key==="Enter")$("nx").click()}}
+  if($("dk"))$("dk").onclick=()=>{if(q.type==="multi")W.m[q.k]=[];answer(DK)};
+  if($("all"))$("all").onclick=()=>{W.m[q.k]=q.opts.map(o=>o[1]);answer(W.m[q.k].join(", "))};
+  if($("bk"))$("bk").onclick=()=>{W.i--;keepWiz();render()};
+  if($("cx"))$("cx").onclick=stopWiz;
+  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(q.type==="height")W.hunit=b.dataset.u;else W.wunit=b.dataset.u;render()});
+  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>answer(b.dataset.v));
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const t=b.dataset.m,s=W.m[q.k];W.m[q.k]=s.includes(t)?s.filter(x=>x!==t):[...s,t];render()});
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{W.imgs.splice(+b.dataset.rm,1);render()});
+  if($("drop")){$("drop").onclick=()=>pickPics(p=>{W.imgs=[...W.imgs,...p].slice(0,2);render()});
+    $("drop").ondragover=e=>e.preventDefault();$("drop").ondrop=async e=>{e.preventDefault();W.imgs=[...W.imgs,...await toPics([...e.dataTransfer.files])].slice(0,2);render()}}
+  const nx=$("nx");if(nx)nx.onclick=()=>{
+    if(q.type==="text")return answer(v.value.trim()||DK);
+    if(q.type==="num"){const n=parseInt(v.value);if(!(n>=5&&n<=100))return toast("Type a number, or press Don't know");return answer(String(n))}
+    if(q.type==="height"){let cm;if(W.hunit==="cm")cm=parseFloat(v.value);else cm=((parseFloat(v.value)||0)*12+(parseFloat($("v2").value)||0))*2.54;
+      if(!(cm>=90&&cm<=230))return toast("That height looks off – try again, or press Don't know");
+      W.ans.hunit=W.hunit;W.ans.heightCm=Math.round(cm);
+      return answer(W.hunit==="cm"?Math.round(cm)+" cm":`${v.value} ft ${$("v2").value||0} in (${Math.round(cm)} cm)`)}
+    if(q.type==="weight"){const n=parseFloat(v.value),kg=W.wunit==="kg"?n:n*0.4536;if(!(kg>=20&&kg<=250))return toast("That weight looks off – try again, or press Don't know");
+      W.ans.wunit=W.wunit;W.ans.weightKg=Math.round(kg*10)/10;return answer(W.wunit==="kg"?n+" kg":`${n} lb (${Math.round(kg)} kg)`)}
+    if(q.type==="multi")return answer(q.opts.map(o=>o[1]).filter(t=>W.m[q.k].includes(t)).join(", "));
+    if(q.type==="photo"){W.i++;keepWiz();render()}};
+  bindModelSelect("pmodel",()=>usable(planModel,/opus|pro/),setPlanModel);bindConnect();
+  const keepNotes=()=>{if($("notes"))W.ans.notes=$("notes").value.trim()};
+  if($("mk"))$("mk").onclick=async()=>{keepNotes();const b=$("mk");b.disabled=true;b.innerHTML=`<span class="spinner" style="font-size:22px">💪</span> ${esc(modelName(usable(planModel,/opus|pro/)))} is making your plan… (1-3 min)`;
+    try{const plan=await aiPlan(W.ans,W.imgs.map(p=>p.full),usable(planModel,/opus|pro/));finishWiz(plan,true)}
+    catch(e){b.disabled=false;b.textContent="✨ Try again";$("werr").style.display="";$("werr").textContent="😕 "+e.message}};
+  if($("loc"))$("loc").onclick=()=>{keepNotes();finishWiz(localPlan(W.ans),false)};
+}
+function finishWiz(plan,ai){
+  const first=!S.plan;
+  S.profile={...W.ans};delete S.profile.go;delete S.wiz;
+  S.plan={...plan,made:today(),ai};
+  if(S.profile.weightKg&&!S.weights.some(w=>w.d===today()))S.weights.push({d:today(),kg:S.profile.weightKg});
+  W.imgs.forEach(p=>S.photos.push({d:today(),src:p.thumb,note:"Start"}));
+  S.missions=S.missions.filter(m=>!(m.starter&&!m.done));
+  if(plan.starter)S.missions.unshift({id:Date.now(),...plan.starter,starter:true,done:false,d:today()});
+  if(plan.first_message)S.chat.push({role:"ai",text:plan.first_message+(plan.photo_notes?"\n\n📸 **Your photo:** "+plan.photo_notes:"")});
+  save();W=null;checkBadges();if(first)confetti(150);go("reveal");
+}
+/* basic plan without AI */
+function localPlan(a){
+  const eq=a.equip||"",dumb=/Dumbbell|gym/.test(eq),bar=/Pull-up|gym/.test(eq),band=/band/i.test(eq);
+  const lv=/Most|2-3/.test(a.level||"")?1:0,sets=lv?3:2,young=parseInt(a.age)<16;
+  const days=parseInt(a.days)||3;
+  const E=(emoji,name,reps,how,easier,rest)=>({emoji,name,sets,reps,rest:rest||60,how,easier});
+  const push=[E("💪","Push-ups",lv?"10":"6","Body straight like a plank. Chest close to the floor.","Knees on the floor, or hands on a table."),
+    dumb?E("🏋️","Dumbbell shoulder press",lv?"10":"8","Press up over your head. Don't arch your back.","Lighter weights."):E("🔺","Pike push-ups",lv?"8":"5","Hips high, lower your head toward the floor.","Smaller range."),
+    E("🪑","Chair dips",lv?"10":"6","Hands on a chair behind you, elbows point back.","Bend your knees more.")];
+  const pull=[bar?E("🪜","Pull-ups",lv?"5":"3","Pull your chest to the bar, slow down.","Jump up and lower slowly (5 sec)."):dumb?E("🚣","Dumbbell rows",lv?"10":"8","Flat back, pull to your hip.","Lighter weight."):band?E("🎗️","Band rows",lv?"15":"10","Squeeze your shoulder blades.","Step closer."):E("🛏️","Table rows",lv?"8":"5","Lie under a sturdy table, pull your chest up.","Bend your knees."),
+    dumb?E("💪","Bicep curls",lv?"12":"10","Elbows stay at your sides. Slow down.","Lighter weight."):band?E("💪","Band curls",lv?"15":"12","Elbows still, squeeze at the top.","Less band stretch."):E("🎒","Backpack curls",lv?"12":"10","Fill a backpack with books, curl slowly.","Fewer books."),
+    E("🦸","Superman hold","20s","Lie face down, lift arms and legs.","Lift only arms.",45)];
+  const legs=[E("🦵","Squats",lv?"15":"10","Sit back like into a chair, chest up.","Squat onto a chair."),
+    E("🚶","Lunges",lv?"10 each":"6 each","Big step, back knee near the floor.","Hold a wall."),
+    E("🧱","Plank","30s","Straight line, squeeze your belly.","Knees down.",45),E("🦶","Calf raises","15","Up on your toes, slow down.","Hold a wall.",45)];
+  const wk=[{t:"Upper body",x:[...push,pull[1]]},{t:"Legs & core",x:legs},{t:"Back & arms",x:[...pull,push[0]]}];
+  const pat={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[Math.min(6,Math.max(2,days))];
+  let n=0;
+  const week=DAYN.map((d,i)=>pat.includes(i)?{day:d.slice(0,3),type:"workout",title:wk[n%3].t,exercises:wk[n++%3].x}:
+    {day:d.slice(0,3),type:"rest",title:"Rest day",exercises:[{emoji:"🚶",name:"Walk",sets:1,reps:"15 min",rest:0,how:"Easy walk outside.",easier:"10 minutes."},{emoji:"🧘",name:"Stretch",sets:1,reps:"5 min",rest:0,how:"Arms, legs, back. Slow and easy.",easier:""}]});
+  return {summary:"A simple starter plan built from your answers. Open with Start Fit Quest.bat for a smarter AI plan made just for you.",photo_notes:"",
+    goal_line:"Small steps every day. That's how bodies change.",week,
+    habits:[{emoji:"💧",text:"Drink 6 glasses of water"},{emoji:"😴",text:young?"Sleep 9 hours":"Sleep 8 hours"},{emoji:"🍗",text:"Protein with every meal"},{emoji:"📵",text:"No phone 30 min before bed"}],
+    starter:{text:"Do 5 push-ups right now",how:"Knees on the floor is fine. Just start.",mins:2},unknown_tips:[],
+    first_message:"Your plan is ready. Start small: do the 5 push-up mission right now. That's day 1."};
+}
+
+/* ================= reveal ================= */
+function renderReveal(){const p=S.plan;return `<div class="wiz" style="max-width:760px;text-align:left">
+  <div class="center"><div class="big-emoji">🏆</div><h1>Your plan is ready${S.profile.name&&S.profile.name!==DK?", "+esc(S.profile.name):""}!</h1><p style="font-size:19px;color:var(--yellow)">${esc(p.goal_line)}</p></div>
+  <div class="card"><h3>📋 Where you are now</h3><p>${esc(p.summary)}</p>
+   ${p.photo_notes?`<h3 style="margin-top:12px">📸 Your photo</h3><p>${esc(p.photo_notes)}</p>`:""}
+   ${(p.unknown_tips||[]).length?`<h3 style="margin-top:12px">🤷 For the "don't know" ones</h3><ul>${p.unknown_tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div>
+  <div class="card"><h3>📅 Your week</h3><div class="row" style="margin-top:8px">${p.week.map(d=>`<span class="tag ${d.type==="workout"?"w":""}" style="font-size:14px">${d.day}: ${esc(d.title)}</span>`).join("")}</div></div>
+  <div class="center"><button class="btn big green" id="lg">Start my first mission →</button></div></div>`}
+
+/* ================= now card: clock, best time, fat loss ================= */
+const WINDOWS={"Morning (6-10)":[7,9],"Midday (11-2)":[12,14],"Afternoon (3-6)":[16,18],"Evening (6-9)":[18,20],"Night (after 9)":[21,22]};
+const PREF=["Afternoon (3-6)","Evening (6-9)","Midday (11-2)","Morning (6-10)","Night (after 9)"];
+const fmtH=x=>{const hh=Math.floor(x),m=Math.round((x-hh)*60);return (hh%12||12)+(m?":"+String(m).padStart(2,"0"):"")+(hh<12||hh===24?" AM":" PM")};
+function bestTime(){const w=S.profile.when||"",picks=PREF.filter(k=>w.includes(k)),k=picks[0]||"Afternoon (3-6)",[a,b]=WINDOWS[k];
+  const why=!picks.length?"Late afternoon is when your body is warmest and strongest. But the best time is any time you'll really do it.":
+    k[0]==="A"?"Your body is warmest and strongest in late afternoon – best for strength.":
+    k[0]==="E"?"Strength is still high. Finish 2+ hours before bed so you sleep well.":
+    k.startsWith("Mid")?"Good energy at midday. Have a small snack an hour before.":
+    k.startsWith("Mor")?"Mornings are the easiest to stick to – nothing gets in the way. Warm up a bit longer.":
+    "Night works – keep it lighter and finish an hour before bed.";
+  return {a,b,why,known:picks.length>0}}
+function nowStatus(){const n=new Date(),x=n.getHours()+n.getMinutes()/60,bt=bestTime(),t=TL();
+  if(t.done)return x>=21.5?"😴 Workout done. Sleep soon – muscles grow while you sleep.":"✅ You trained today. Eat well, drink water, rest.";
+  if(x>=23||x<5)return "🌙 It's late. Do one tiny mission and go to sleep. Train properly tomorrow.";
+  if(todayPlan().type==="rest")return "🧘 Rest day. A walk and a stretch, any time today.";
+  if(x>=bt.a&&x<bt.b)return "🟢 <b>Right now</b> is your best time to train. Go!";
+  if(x<bt.a){const m=Math.round((bt.a-x)*60);return `⏳ Best time starts in <b>${m>=60?Math.floor(m/60)+"h ":""}${m%60}m</b> (${fmtH(bt.a)})`}
+  return "⚡ Your best time passed – but late beats never. Start now!"}
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+function fatInfo(){const p=S.profile,age=num(p.age),kg=p.weightKg,cm=p.heightCm,sex=p.sex==="Male"?"M":p.sex==="Female"?"F":p.sex==="Rather not say"?"X":null;
+  const wants=/Lose fat/.test(p.goal||"")||!p.goal||p.goal===DK;
+  if(age&&age<18)return {v:"No counting",s:"At your age: no diets. Cut sugary drinks & junk, eat real meals, move more."};
+  if(!(age&&kg&&cm&&sex))return {v:wants?"Eat a bit less":"Eat enough",s:"Add age, height, weight and sex (Me tab) to get your calorie number."};
+  const bmr=10*kg+6.25*cm-5*age+(sex==="M"?5:sex==="F"?-161:-78),keep=Math.round(bmr*1.45/50)*50;
+  return wants?{v:`~${keep-400} kcal`,s:`a day to lose fat (~0.4 kg a week). To stay the same: ~${keep}.`}:
+    {v:`~${keep+250} kcal`,s:`a day to build muscle. To stay the same: ~${keep}.`}}
+const TIPS={
+ fat:["Protein in every meal keeps you full longer.","Swap soda and juice for water – the easiest fat-loss win.","Fill half your plate with vegetables.",
+  "Bad sleep makes you hungrier. Sleep is a fat-loss tool.","Walk 10 minutes after meals.","Sit-ups don't burn belly fat. Fat goes from everywhere when you eat a bit less and move more.",
+  "Eat slowly. It takes 20 minutes to feel full.","Don't drink your calories: milkshakes, energy drinks, sweet coffee.","Keep lifting while you lose fat – muscle burns energy all day.",
+  "Weigh in once a week, same time. Daily weight jumps are water, not fat.","Lose about 0.5 kg a week max. Faster usually comes back.","Snack on fruit, yogurt or nuts instead of chips."],
+ muscle:["Muscles grow when you rest. Sleep is part of the workout.","Add 1 rep or a bit more weight each week – that's how muscles grow.","Lower slowly: 3 seconds down on every rep.",
+  "Protein: eggs, chicken, fish, beans, milk, yogurt – some in every meal.","Chin-ups and rows build biceps fast too, not just curls.","Triceps are 2/3 of your arm. Push-ups and dips make arms big.",
+  "Perfect form beats heavy weight.","The same plan done for months beats a perfect plan you quit."],
+ all:["Consistency beats intensity. 20 minutes every day beats 2 hours once a week.","Warm up 3-5 minutes before you train.","Put your workout clothes out the night before.",
+  "Don't wait for motivation. Start, and motivation comes after 2 minutes.","Drink water before you feel thirsty.","Missed a day? Never miss two."]};
+let tipOff=0;
+function tipList(){const g=S.profile.goal||"";let l=[...TIPS.all];if(/Lose fat|Fitter/.test(g)||!g||g===DK)l=l.concat(TIPS.fat);if(/muscle|stronger|athletic/i.test(g)||!g||g===DK)l=l.concat(TIPS.muscle);return l}
+function tipNow(){const l=tipList(),d=Math.floor(Date.now()/864e5);return l[(d+tipOff)%l.length]}
+function renderNow(){const n=new Date(),bt=bestTime(),p=S.profile,kg=p.weightKg,age=num(p.age),f=fatInfo();
+  const glasses=kg?Math.min(14,Math.max(6,Math.round(kg*35/250))):8,teen=age&&age<18;
+  return `<div class="card now"><div class="clock"><div class="t" id="clk">${n.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</div>
+     <div class="d">${n.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})}</div><div class="st" id="nst">${nowStatus()}</div></div>
+   <div><div class="infos">
+     <div class="info"><div class="h">🏋️ Best time to train</div><div class="v">${fmtH(bt.a)} – ${fmtH(bt.b)}</div><div class="s">${esc(bt.why)}${bt.known?"":" (Tell me when you can train in the Me tab.)"}</div></div>
+     <div class="info"><div class="h">🔥 Food / fat loss</div><div class="v">${f.v}</div><div class="s">${f.s}</div></div>
+     <div class="info"><div class="h">💧 Water</div><div class="v">${glasses} glasses</div><div class="s">a day${kg?` (for ${Math.round(kg)} kg)`:""}, more on training days.</div></div>
+     <div class="info"><div class="h">🚶 Steps · 😴 Sleep</div><div class="v">${/Lose fat/.test(p.goal||"")?"10,000":"8,000"} · ${teen?"8-10h":"7-9h"}</div><div class="s">Walking is the easiest fat burner. Sleep builds the muscle.</div></div>
+   </div><div class="tip"><span class="e">💡</span><span id="tipt">${esc(tipNow())}</span><button class="btn ghost sm" id="ntip">Next tip</button></div></div></div>`}
+function bindNow(){if($("ntip"))$("ntip").onclick=()=>{tipOff++;$("tipt").textContent=tipNow()}}
+setInterval(()=>{if(view!=="today"||!$("clk"))return;$("clk").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("nst").innerHTML=nowStatus()},5000);
+
+/* ================= today ================= */
+function TL(){const d=today();return S.log[d]||(S.log[d]={sets:{},skip:[],hab:[],tiny:0,done:false})}
+const todayPlan=()=>S.plan.week[dayIdx()];
+let rest=null,restTimer=null,showEasier=-1;
+function curEx(){const t=TL(),ex=todayPlan().exercises;return ex.findIndex((e,i)=>(t.sets[i]||0)<e.sets&&!t.skip.includes(i))}
+function startRest(sec){clearInterval(restTimer);if(!sec){rest=null;return}rest=Date.now()+sec*1000;
+  restTimer=setInterval(()=>{const el=$("rt");const left=Math.ceil((rest-Date.now())/1000);
+    if(left<=0){clearInterval(restTimer);rest=null;ding(990);setTimeout(()=>ding(990),180);if(view==="today")render();return}
+    if(el)el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")},250)}
+function setDone(i){const t=TL(),ex=todayPlan().exercises[i];t.sets[i]=(t.sets[i]||0)+1;S.stats.sets++;ding();
+  showEasier=-1;
+  if(t.sets[i]>=ex.sets){S.stats.exDone++;startRest(0);addXP(10,ex.name);confetti(40)}else{addXP(2,"set "+t.sets[i]);startRest(ex.rest)}
+  if(curEx()<0&&!t.done){t.done=true;if(todayPlan().type==="workout"){S.stats.workouts++;addXP(30,"Workout done!")}else addXP(10,"Active rest");setTimeout(()=>confetti(160),300);ding(1046)}
+  save();render()}
+const TINY=["10 squats","20 jumping jacks","Plank for 30 seconds","10 push-ups (knees are fine)","Wall sit for 30 seconds","15 calf raises","5 slow push-ups","10 lunges (5 each leg)","Stretch your arms & back for 1 minute","Drink a big glass of water","20 high knees","10 glute bridges","Hold a squat for 20 seconds","15 arm circles each way"];
+function renderToday(){
+  const p=S.plan,d=todayPlan(),t=TL(),st=streak(),ci=curEx();
+  const name=S.profile.name&&S.profile.name!==DK?S.profile.name:"";
+  const tXP=S.xpDays[today()]||0;
+  let nudge="";
+  if(!tXP&&st>0)nudge=`<div class="nudge">🔥 You have a <b>${st}-day streak</b>. Do one mission to keep it alive!</div>`;
+  else if(!tXP)nudge=`<div class="nudge">👋 Today is a new day. Start with the first mission – it takes 2 minutes.</div>`;
+  const ms=S.missions.filter(m=>!m.done||m.d===today());
+  let card;
+  const starter=S.missions.find(m=>m.starter&&!m.done);
+  if(starter)card=`<div class="mission"><div class="lbl">⚡ QUICK WIN</div><div class="ex-e">⚡</div><div class="ex-n">${esc(starter.text)}</div><p class="how">${esc(starter.how)}</p>
+     <button class="btn big green" data-mdone="${starter.id}">✅ I did it! (+15 XP)</button></div>`;
+  else if(ci>=0){const ex=d.exercises[ci],done=t.sets[ci]||0;
+    card=`<div class="mission"><div class="lbl">MISSION ${ci+1} OF ${d.exercises.length} · ${esc(d.title).toUpperCase()}</div>
+      <div class="ex-e">${esc(ex.emoji)}</div><div class="ex-n">${esc(ex.name)}</div><div class="ex-r">${ex.sets} × ${esc(ex.reps)}</div>
+      <p class="how">${esc(ex.how)}</p>
+      <div class="sets">${Array.from({length:ex.sets},(_,k)=>`<span class="${k<done?"ok":k===done?"now":""}">${k<done?"✓":k+1}</span>`).join("")}</div>
+      ${rest?`<div class="muted">Rest, then set ${done+1}</div><div class="rest" id="rt">…</div><button class="btn ghost sm" id="skipRest">Skip rest</button>`:
+        `${showEasier===ci&&ex.easier?`<div class="easier">🟢 <b>Easier way:</b> ${esc(ex.easier)}</div>`:""}
+         <button class="btn big green" data-set="${ci}">✅ Set ${done+1} done</button>
+         <div class="row" style="justify-content:center;margin-top:14px">${ex.easier?`<button class="btn ghost sm" id="easy">😓 Too hard</button>`:""}<button class="btn ghost sm" id="skipEx">⏭ Skip</button><button class="btn ghost sm" id="askC">🤖 Ask coach</button></div>`}
+      <div class="exlist">${d.exercises.map((e,i)=>`<span class="${(t.sets[i]||0)>=e.sets?"ok":t.skip.includes(i)?"sk":i===ci?"now":""}">${esc(e.emoji)} ${esc(e.name)}</span>`).join("")}</div></div>`}
+  else card=`<div class="mission" style="border-color:var(--green)"><div class="lbl" style="background:var(--green)">DONE FOR TODAY</div><div class="ex-e">🏆</div>
+      <div class="ex-n">${d.type==="workout"?"Workout complete!":"Rest day done!"}</div><p class="how">That's discipline. ${st>1?`<b>${st} days</b> in a row. `:""}Come back tomorrow: <b>${esc(S.plan.week[(dayIdx()+1)%7].title)}</b>.</p>
+      <div class="row" style="justify-content:center"><button class="btn ghost" id="tiny">🎲 Want more? Tiny mission</button></div></div>`;
+  return `<div class="hello"><div><h1>${name?`Hey ${esc(name)}! `:""}${DAYN[dayIdx()]}</h1><div class="muted">${d.type==="workout"?"💪 Workout day":"🧘 Rest day"} · ${esc(d.title)} · ${tXP} XP today</div></div>
+    ${ci>=0||starter?`<button class="btn ghost sm" id="tiny">🎲 Tiny mission (1 min)</button>`:""}</div>
+   ${renderNow()}${nudge}${card}
+   <div class="card"><h3>✨ Daily habits <span class="muted" style="font-size:14px;font-weight:400">+5 XP each</span></h3><div class="habits" style="margin-top:10px">
+     ${p.habits.map((h,i)=>`<div class="habit ${t.hab.includes(i)?"ok":""}" data-hab="${i}"><span class="e">${t.hab.includes(i)?"✅":esc(h.emoji)}</span>${esc(h.text)}</div>`).join("")}</div></div>
+   ${ms.filter(m=>m!==starter).length?`<div class="card"><h3>🎯 Extra missions <span class="muted" style="font-size:14px;font-weight:400">from your coach · +10 XP</span></h3><div class="mlist" style="margin-top:10px">
+     ${ms.filter(m=>m!==starter).map(m=>`<div class="m ${m.done?"ok":""}"><button class="chk ${m.done?"ok":""}" data-mdone="${m.id}">${m.done?"✓":""}</button><div><b>${esc(m.text)}</b> <span class="muted">· ${m.mins} min</span><div class="muted" style="font-size:14px">${esc(m.how)}</div></div>
+       ${m.done?"":`<button class="btn ghost sm" data-mdel="${m.id}" style="margin-left:auto" title="Remove">✕</button>`}</div>`).join("")}</div></div>`:""}
+   <div class="card"><h3>📝 Also done today</h3>${(t.extra||[]).length?`<div class="mlist" style="margin-top:10px">${t.extra.map(x=>`<div class="m ok"><span style="font-size:22px">${esc(x.emoji)}</span><div><b>${esc(x.name)}</b> <span class="muted">${x.amount?"· "+esc(x.amount)+" ":""}· ${x.mins} min · +${x.xp} XP</span></div></div>`).join("")}</div>`:""}
+     <p class="muted" style="font-size:14px;margin-top:8px">Did something else? Tell your coach (“I ran 2 km”, “I did 30 push-ups”) and it saves it here.</p><button class="btn ghost sm" id="logc">📝 Tell the coach</button></div>`}
+function bindToday(){bindNow();
+  if($("logc"))$("logc").onclick=()=>{go("coach");setTimeout(()=>{$("cin").value="Today I did: ";$("cin").focus()},50)};
+  if(rest){const el=$("rt");if(el){const left=Math.ceil((rest-Date.now())/1000);el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}}
+  document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>setDone(+b.dataset.set));
+  if($("skipRest"))$("skipRest").onclick=()=>{startRest(0);render()};
+  if($("easy"))$("easy").onclick=()=>{showEasier=curEx();render()};
+  if($("skipEx"))$("skipEx").onclick=()=>{const t=TL(),i=curEx();t.skip.push(i);showEasier=-1;
+    if(curEx()<0&&!t.done){t.done=true;const any=Object.values(t.sets).some(n=>n>0);if(any&&todayPlan().type==="workout"){S.stats.workouts++;addXP(20,"Workout done")}else if(any)addXP(10,"Active rest")}save();render()};
+  if($("askC"))$("askC").onclick=()=>{const ex=todayPlan().exercises[curEx()];go("coach");setTimeout(()=>{$("cin").value=`I'm doing ${ex.name} (${ex.sets} × ${ex.reps}). `;$("cin").focus()},50)};
+  if($("tiny"))$("tiny").onclick=()=>{const t=TL(),x=TINY[Math.floor(Math.random()*TINY.length)];
+    const m=modal(`<div class="center"><div class="lvup" style="font-size:60px">🎲</div><h2>Tiny mission</h2><p style="font-size:24px;font-weight:600;color:var(--yellow)">${esc(x)}</p>
+      <p class="muted">${t.tiny<3?"+5 XP":"No more XP today for tiny missions, but your body still thanks you."}</p>
+      <div class="row" style="justify-content:center"><button class="btn green" id="tok">✅ Done!</button><button class="btn ghost" data-close>Not now</button></div></div>`);
+    $("tok").onclick=()=>{m.remove();t.tiny++;S.stats.tiny++;ding();if(t.tiny<=3)addXP(5,"tiny mission");else save();confetti(30);render()}};
+  document.querySelectorAll("[data-hab]").forEach(b=>b.onclick=()=>{const t=TL(),i=+b.dataset.hab;
+    if(t.hab.includes(i)){t.hab=t.hab.filter(x=>x!==i);addXP(-5)}else{t.hab.push(i);ding(780);addXP(5,"habit");if(t.hab.length===S.plan.habits.length)confetti(60)}render()});
+  document.querySelectorAll("[data-mdone]").forEach(b=>b.onclick=()=>{const m=S.missions.find(x=>x.id==b.dataset.mdone);if(!m)return;
+    if(m.done){m.done=false;addXP(-(m.xp||10))}else{m.done=true;m.d=today();m.xp=m.starter?15:10;ding();addXP(m.xp,"mission");confetti(40)}render()});
+  document.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{S.missions=S.missions.filter(x=>x.id!=b.dataset.mdel);save();render()});
+}
+
+/* ================= plan ================= */
+function renderPlan(){const p=S.plan;return `<div class="hello"><div><h1>📅 Your week</h1><div class="muted">${esc(p.goal_line)}</div></div>
+  <button class="btn ghost sm" id="remake">🔄 Make a new plan</button></div>
+  <div class="card"><b>📋</b> ${esc(p.summary)}${p.photo_notes?`<p><b>📸</b> ${esc(p.photo_notes)}</p>`:""}<div class="muted" style="font-size:13px;margin-top:6px">Made ${esc(p.made)}${p.ai?" by AI":" (basic plan, no AI)"}</div></div>
+  <div class="week">${p.week.map((d,i)=>`<div class="day ${i===dayIdx()?"today":""} ${d.type}"><div class="dh"><span class="dn">${DAYN[i]}${i===dayIdx()?" · today":""}</span><span class="tag ${d.type==="workout"?"w":""}">${d.type==="workout"?"WORKOUT":"REST"}</span></div>
+    <div style="font-weight:600;margin-bottom:6px">${esc(d.title)}</div><ul>${d.exercises.map(e=>`<li title="${esc(e.how)}">${esc(e.emoji)} ${esc(e.name)} <span class="muted">· ${e.sets>1?e.sets+" × ":""}${esc(e.reps)}</span></li>`).join("")}</ul></div>`).join("")}</div>`}
+
+/* ================= progress ================= */
+function weightChart(){const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);if(w.length<2)return `<p class="muted">Log your weight 2+ times to see a chart.</p>`;
+  const lb=S.profile.wunit==="lb",val=x=>lb?x.kg/0.4536:x.kg,vs=w.map(val),mn=Math.min(...vs)-1,mx=Math.max(...vs)+1,W0=600,H0=180;
+  const pts=w.map((x,i)=>[40+i*(W0-60)/(w.length-1),H0-20-(val(x)-mn)/(mx-mn)*(H0-40)]);
+  return `<svg viewBox="0 0 ${W0} ${H0}" style="width:100%;max-height:220px"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#ff7a2f" stroke-width="3"/>
+   ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ffc93c"/><text x="${p[0]}" y="${p[1]-10}" font-size="12" text-anchor="middle">${vs[i].toFixed(1)}</text>`).join("")}
+   <text x="40" y="${H0-2}" font-size="11">${w[0].d}</text><text x="${W0-20}" y="${H0-2}" font-size="11" text-anchor="end">${w[w.length-1].d}</text></svg>`}
+function last14(){const out=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);out.push([k,S.xpDays[k]||0,(S.log[k]||{}).done])}return out}
+function renderProgress(){const lb=S.profile.wunit==="lb",r=rank();
+  return `<h1>📈 Progress</h1>
+  <div class="statgrid"><div class="stat"><b>${r[1]} ${lvl()}</b>${r[2]}</div><div class="stat"><b>🔥 ${streak()}</b>day streak (best ${S.stats.best})</div>
+   <div class="stat"><b>${S.stats.workouts}</b>workouts</div><div class="stat"><b>${S.stats.sets}</b>sets done</div><div class="stat"><b>${S.xp}</b>total XP</div></div>
+  <div class="card"><h3>Last 14 days</h3><div class="row" style="gap:6px;margin-top:10px">${last14().map(([k,x,done])=>`<div title="${k}: ${x} XP" style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:${done?"#33d17a":x?"#ff7a2f88":"var(--card2)"}">${done?"💪":x?"✓":""}</div>`).join("")}</div>
+   <div class="muted" style="font-size:13px;margin-top:6px">💪 = full workout · ✓ = did something · empty = missed</div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>⚖️ Weight</h3><div class="row"><input id="wv" type="number" step="0.1" style="width:110px" placeholder="${lb?"lb":"kg"}"><button class="btn sm" id="wadd">Log it</button></div></div>${weightChart()}
+   ${S.weights.length?`<div class="muted" style="font-size:13px">${[...S.weights].reverse().slice(0,5).map(w=>`${w.d}: ${(lb?w.kg/0.4536:w.kg).toFixed(1)} ${lb?"lb":"kg"}`).join(" · ")}</div>`:""}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>📸 Progress photos</h3><div class="row"><button class="btn sm" id="padd">+ Add photo</button>${S.photos.length>=2?`<button class="btn ghost sm" id="pcmp">🤖 Ask coach to compare</button>`:""}</div></div>
+   <p class="muted" style="font-size:14px">Same pose, same light, every 2 weeks. That's how you see real change.</p>
+   <div class="photos">${S.photos.map((p,i)=>`<div class="p"><img src="${p.src}"><button class="del" data-pdel="${i}">✕</button><div>${esc(p.d)}${p.note?" · "+esc(p.note):""}</div></div>`).join("")||`<span class="muted">No photos yet.</span>`}</div></div>
+  <div class="card"><h3>🏅 Badges (${S.badges.length}/${BADGES.length})</h3><div class="badges" style="margin-top:10px">${BADGES.map(b=>`<div class="badge ${S.badges.includes(b[0])?"":"off"}"><span class="e">${b[1]}</span><b>${b[2]}</b><div class="muted" style="font-size:12px">${b[3]}</div></div>`).join("")}</div></div>`}
+function bindProgress(){
+  $("wadd").onclick=()=>{const n=parseFloat($("wv").value),kg=S.profile.wunit==="lb"?n*0.4536:n;if(!(kg>=20&&kg<=250))return toast("Type your weight first");
+    S.weights=S.weights.filter(w=>w.d!==today());S.weights.push({d:today(),kg:Math.round(kg*10)/10});const first=S.weights.length===1;save();if(first)addXP(10,"weigh-in");else checkBadges();render()};
+  $("padd").onclick=()=>pickPics(ps=>{const first=!S.photos.some(p=>p.d===today());ps.forEach(p=>S.photos.push({d:today(),src:p.thumb,note:""}));save();if(first)addXP(10,"photo");render()});
+  if($("pcmp"))$("pcmp").onclick=()=>{const a=S.photos[0],b=S.photos[S.photos.length-1];coachImgs=[{full:a.src,thumb:a.src},{full:b.src,thumb:b.src}];go("coach");
+    setTimeout(()=>{$("cin").value=`Compare my first photo (${a.d}) with my latest one (${b.d}). What changed, and what should I focus on?`;renderPend()},50)};
+  document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{if(confirm("Delete this photo?")){S.photos.splice(+b.dataset.pdel,1);save();render()}});
+}
+
+/* ================= coach ================= */
+let coachBusy=false,coachImgs=[],coachErr="";
+function md(t){let h=esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");const L=h.split("\n");let out="",ul=false,ol=false;
+  for(const l of L){const b=l.match(/^\s*[-•]\s+(.*)/),n=l.match(/^\s*\d+[.)]\s+(.*)/);
+    if(b){if(ol){out+="</ol>";ol=false}if(!ul){out+="<ul>";ul=true}out+=`<li>${b[1]}</li>`;continue}
+    if(n){if(ul){out+="</ul>";ul=false}if(!ol){out+="<ol>";ol=true}out+=`<li>${n[1]}</li>`;continue}
+    if(ul){out+="</ul>";ul=false}if(ol){out+="</ol>";ol=false}out+=l+"<br>"}
+  return (out+(ul?"</ul>":"")+(ol?"</ol>":"")).replace(/(<br>)+$/,"")}
+function summaryText(){const p=S.plan,d=todayPlan(),t=TL();
+  const lb=S.profile.wunit==="lb";
+  return `PLAN: ${p.summary}\nGoal: ${p.goal_line}\nWEEK: ${p.week.map(x=>`${x.day}: ${x.title} (${x.exercises.map(e=>`${e.name} ${e.sets}x${e.reps}`).join(", ")})`).join(" | ")}
+HABITS: ${p.habits.map(h=>h.text).join(", ")}
+TODAY (${DAYN[dayIdx()]}): ${d.title} – ${d.exercises.map((e,i)=>`${e.name} ${t.sets[i]||0}/${e.sets} sets${t.skip.includes(i)?" (skipped)":""}`).join(", ")}. Habits done: ${t.hab.length}/${p.habits.length}. ${t.done?"Finished today's workout.":"Not finished yet."}
+STREAK: ${streak()} days (best ${S.stats.best}). LEVEL ${lvl()} (${rank()[2]}), ${S.xp} XP. Workouts done: ${S.stats.workouts}. Sets done: ${S.stats.sets}.
+LAST 14 DAYS: ${last14().map(([k,x,done])=>`${k.slice(5)}:${done?"workout":x?"some":"missed"}`).join(" ")}
+WEIGHT LOG: ${S.weights.slice(-6).map(w=>`${w.d} ${(lb?w.kg/0.4536:w.kg).toFixed(1)}${lb?"lb":"kg"}`).join(", ")||"none"}
+BEST TIME TO TRAIN: ${fmtH(bestTime().a)}-${fmtH(bestTime().b)}. NOW: ${new Date().toLocaleString()}.
+OPEN MISSIONS: ${S.missions.filter(m=>!m.done).map(m=>m.text).join(", ")||"none"}
+TODAY'S DATE: ${today()}
+LOGGED ACTIVITIES (last 7 days): ${last14().slice(-7).flatMap(([k])=>((S.log[k]||{}).extra||[]).map(x=>`${k}: ${x.name}${x.amount?" "+x.amount:""} (${x.mins} min)`)).join("; ")||"none"}`}
+const QUICK=["📝 Log what I did","😩 I don't feel like it today","📸 Look at my bicep","🔥 Give me a challenge","🍗 What should I eat?","🤕 Something hurts","📈 How am I doing?"];
+function renderCoach(){
+  const cm=usable(coachModel,/sonnet|flash|mini/),tier=allModels().find(m=>m[0]===cm);
+  return `<div class="hello"><div><h1>🤖 Coach</h1><div class="muted">Your coach sees your plan, streak and progress. Send photos too.</div></div>
+   <div class="row">${aiReady()?`<select id="cmodel">${modelOptions(cm)}</select>`:""}<button class="btn ghost sm" id="mem" title="What the coach remembers">🧠</button></div></div>
+  ${aiOnline===false&&!anyConnected()?`<div class="card"><h3>🔗 Connect your AI</h3><p class="muted">${esc(OFFLINE_MSG)}</p>${connectButtons()}</div>`:""}
+  <div class="card" style="padding:12px 16px"><div class="chat" id="chat">${S.chat.map((m,i)=>`<div class="msg ${m.role==="user"?"u":"a"}">${(m.imgs||[]).map(s=>`<img src="${s}">`).join("")}${md(m.text)}
+     ${(m.missions||[]).length?`<div class="add">${m.missions.map((x,k)=>`<div style="margin-top:6px">🎯 <b>${esc(x.text)}</b> <span class="muted">(${x.mins} min)</span> ${x.added?"✅ added":`<button class="btn sm green" data-add="${i}:${k}">+ Add</button>`}</div>`).join("")}</div>`:""}
+     ${(m.logged||[]).length?`<div class="logged ${m.undone?"off":""}">📝 <b>${m.undone?"Removed":"Saved to your progress"}:</b> ${m.logged.map(r=>esc(r.label)+(r.xp?` <span class="muted">+${r.xp} XP</span>`:"")).join(" · ")}
+       ${m.undone?"":`<button class="btn ghost sm" data-undo="${i}">↩ Undo</button>`}</div>`:""}</div>`).join("")||`<p class="muted center">Say hi to your coach 👋</p>`}
+     ${coachBusy?`<div class="msg a"><div class="dots"><span></span><span></span><span></span></div></div>`:""}${coachErr?`<div class="err">😕 ${esc(coachErr)}</div>`:""}</div>
+   <div class="quick">${QUICK.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+   <div class="thumbs" id="pend" style="justify-content:flex-start"></div>
+   <div class="send"><button class="btn ghost" id="att" title="Add a photo (or paste / drop one)">📎</button><textarea id="cin" placeholder="Message your coach… (Enter to send, paste a photo with Ctrl+V)"></textarea><button class="btn" id="csend" ${coachBusy?"disabled":""}>Send</button></div>
+   ${tier?`<div class="ctier" style="margin-top:6px">Using ${esc(tier[1])}</div>`:""}</div>`}
+function renderPend(){const p=$("pend");if(!p)return;p.innerHTML=coachImgs.map((x,i)=>`<div class="th"><img src="${x.thumb}" style="width:70px;height:70px"><button class="x" data-crm="${i}">×</button></div>`).join("");
+  p.querySelectorAll("[data-crm]").forEach(b=>b.onclick=()=>{coachImgs.splice(+b.dataset.crm,1);renderPend()})}
+function bindCoach(){
+  const c=$("chat");c.scrollTop=c.scrollHeight;renderPend();
+  bindModelSelect("cmodel",()=>usable(coachModel,/sonnet|flash|mini/),setCoachModel);bindConnect();
+  document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>{const m=S.chat[+b.dataset.undo];if(!m||m.undone)return;undoLog(m.logged);m.undone=true;save();toast("↩ Removed");render()});
+  $("att").onclick=()=>pickPics(p=>{coachImgs=[...coachImgs,...p].slice(0,4);renderPend()});
+  const cin=$("cin");cin.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendCoach()}};
+  $("csend").onclick=()=>sendCoach();
+  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;
+    if(/bicep/.test(q)&&!coachImgs.length){pickPics(p=>{coachImgs=p.slice(0,4);cin.value="Here's my bicep. What do you see, and what should I train?";renderPend();sendCoach()});return}
+    if(/hurts/.test(q)){cin.value="Something hurts: ";cin.focus();return}
+    if(/Log what/.test(q)){cin.value="Today I did: ";cin.focus();return}
+    cin.value=q.replace(/^\S+\s/,"");sendCoach()});
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.add.split(":").map(Number),x=S.chat[i].missions[k];
+    S.missions.push({id:Date.now()+k,text:x.text,how:x.how,mins:x.mins,done:false,d:today()});x.added=true;save();toast("🎯 Added to Today");render()});
+  $("mem").onclick=()=>{const m=modal(`<h2>🧠 What your coach remembers</h2><p class="muted" style="font-size:14px">Older chat gets saved here. You can edit it.</p>
+    <textarea id="memt" style="width:100%;min-height:220px">${esc(S.memory)}</textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="clr">Clear chat</button><button class="btn green" id="msave">Save</button></div>`);
+    $("msave").onclick=()=>{S.memory=$("memt").value;save();m.remove();toast("Saved")};
+    $("clr").onclick=()=>{if(confirm("Clear the whole chat? (memory stays)")){S.chat=[];save();m.remove();render()}}};
+}
+async function sendCoach(){
+  if(coachBusy)return;const cin=$("cin"),text=cin.value.trim();if(!text&&!coachImgs.length)return;
+  const imgs=coachImgs;coachImgs=[];coachErr="";
+  const hist=S.chat.slice();
+  const firstToday=!S.chat.some(m=>m.role==="user"&&m.d===today());
+  S.chat.push({role:"user",text:text||"(photo)",imgs:imgs.map(x=>x.thumb),d:today()});
+  coachBusy=true;save();render();
+  try{const j=await aiCoach(hist,text,imgs.map(x=>x.full),usable(coachModel,/sonnet|flash|mini/));
+    const logged=applyLog(j.log);
+    S.chat.push({role:"ai",text:j.reply,missions:j.missions||[],logged});if(firstToday)addXP(5,"check-in");
+  }catch(e){coachErr=e.message;const last=S.chat.pop();if(view==="coach")setTimeout(()=>{if($("cin")){$("cin").value=last.text==="(photo)"?"":last.text}},0);coachImgs=imgs}
+  coachBusy=false;
+  save();checkBadges();if(view==="coach")render();foldMemory();
+}
+let folding=false;
+async function foldMemory(){if(folding||S.chat.length<70)return;folding=true;const old=S.chat.slice(0,30);
+  try{S.memory=await aiMemory(old,usable(coachModel,/haiku|flash|mini/));S.chat.splice(0,30);save()}catch(e){}folding=false}
+
+/* ================= me ================= */
+function renderMe(){const p=S.profile;return `<h1>👤 ${p.name&&p.name!==DK?esc(p.name):"Me"}</h1>
+  ${phoneCard()}
+  <div class="card"><h3>Your answers</h3><p class="muted" style="font-size:14px">Tap ✏️ to change one. Your plan stays the same.</p><div style="line-height:2.1;margin:8px 0 14px">${Q.filter(x=>!["photo","go"].includes(x.type)).map(x=>`${x.e} <span class="muted">${esc(x.q.replace(/\?.*$/,"?"))}</span> <b>${esc(p[x.k]||DK)}</b> <button class="btn ghost sm" data-edit="${x.k}" style="padding:2px 10px">✏️</button>`).join("<br>")}
+   ${p.notes?`<br>📝 <span class="muted">Notes:</span> ${esc(p.notes)}`:""}</div>
+   <button class="btn" id="edit">🔄 Change answers & make a new plan</button>
+   <p class="muted" style="font-size:14px">Your XP, streak, photos and chat stay. Only the plan changes.</p></div>
+  <details class="card"><summary><b>🔗 Other ways to connect an AI (needs a key)</b></summary><p class="muted">Only if you want the coach on your phone while the PC is off.</p>${connectButtons()}</details>
+  <div class="card"><h3>💾 Backup</h3><p class="muted">Your progress is saved in this browser${synced?" and on your PC (Fit Quest folder), so it can't get lost":""}. A backup file is extra safety.</p>
+   <div class="row"><button class="btn ghost" id="exp">⬇️ Save backup</button><button class="btn ghost" id="imp">⬆️ Load backup</button><button class="btn ghost" id="rst" style="margin-left:auto">🗑️ Start over</button></div>
+</div>
+  <div class="card"><h3>📱 Phone app without the PC</h3><p class="muted">Works offline, but has its own progress and no Claude (unless you connect a key above). The QR code above is the better way.</p><p>Open <a style="color:var(--yellow)" href="https://developerwither.github.io/fit-quest/" target="_blank">developerwither.github.io/fit-quest</a> on your phone.
+   iPhone: Safari → Share → <b>Add to Home Screen</b>. Android: Chrome → ⋮ → <b>Install app</b>.</p></div>`}
+function bindMe(){bindConnect();
+  $("edit").onclick=()=>startWiz(true);
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editOne(b.dataset.edit));
+  $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="fit-quest-backup-"+today()+".json";a.click()};
+  $("imp").onclick=()=>{const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());if(!j.plan)throw 0;
+    S=j;fillS();save();await pushNow();location.reload()}catch(e){toast("That's not a Fit Quest backup")}};f.click()};
+  $("rst").onclick=async()=>{if(confirm("Delete EVERYTHING (plan, XP, streak, photos, chat)?")&&confirm("Really? This can't be undone.")){S={saved:Date.now(),wiped:true};saveLocal();if(synced)await fetch(api("/api/data"),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({state:{...S,wiz:{i:0}}})}).catch(()=>{});localStorage.removeItem(KEY);location.reload()}};
+}
+
+/* ================= shell ================= */
+const TABS=[["today","🎯 Today"],["plan","📅 Plan"],["progress","📈 Progress"],["coach","🤖 Coach"],["me","👤 Me"]];
+function topBar(){const r=rank(),st=streak();return `<div class="top"><div class="logo"><div class="ic">💪</div>Fit Quest</div>
+  <div class="stats"><div class="pill fire" title="Day streak">🔥 <span id="tst">${st}</span></div>
+   <div class="pill" title="${S.xp} XP total">${r[1]} Lv <span id="tlv">${lvl()}</span><div class="xpbar"><div id="txp" style="width:${S.xp%100}%"></div></div></div></div></div>
+  <div class="tabs">${TABS.map(([v,l])=>`<button class="tab ${view===v?"on":""}" data-tab="${v}">${l}</button>`).join("")}</div>`}
+function updateTop(){if($("tst"))$("tst").textContent=streak();if($("tlv"))$("tlv").textContent=lvl();if($("txp"))$("txp").style.width=(S.xp%100)+"%"}
+function render(){
+  const app=$("app");
+  if(view==="wiz"){app.innerHTML=renderWiz();return bindWiz()}
+  if(!S.plan){view="wiz";return render()}
+  if(view==="reveal"){app.innerHTML=renderReveal();$("lg").onclick=()=>go("today");return}
+  const V={today:[renderToday,bindToday],plan:[renderPlan,()=>{$("remake").onclick=()=>startWiz(true)}],progress:[renderProgress,bindProgress],coach:[renderCoach,bindCoach],me:[renderMe,bindMe]}[view]||[renderToday,bindToday];
+  const keep=view==="coach"&&$("cin")?$("cin").value:null;
+  app.innerHTML=topBar()+V[0]();V[1]();
+  if(keep&&$("cin")&&!$("cin").value)$("cin").value=keep;
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+}
+document.addEventListener("paste",async e=>{const files=[...(e.clipboardData||{}).files||[]].filter(f=>/^image\//.test(f.type));if(!files.length)return;
+  const p=await toPics(files);if(view==="coach"){coachImgs=[...coachImgs,...p].slice(0,4);renderPend()}
+  else if(view==="wiz"&&W&&Q[W.i].type==="photo"){W.imgs=[...W.imgs,...p].slice(0,2);render()}});
+document.addEventListener("dragover",e=>{if(view==="coach")e.preventDefault()});
+document.addEventListener("drop",async e=>{if(view!=="coach")return;e.preventDefault();coachImgs=[...coachImgs,...await toPics([...e.dataTransfer.files])].slice(0,4);renderPend()});
+// a new day while the page stays open
+// came back to the app (or every minute): pick up anything saved on another device
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&synced&&!(view==="wiz"&&W)&&await pullFromPC())adopt(S)});
+setInterval(async()=>{if(synced&&!document.hidden&&!(view==="wiz"&&W)&&!$("cin")?.value&&await pullFromPC())adopt(S)},60000);
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();if(view==="today")render()}checkAI()},20000);
+(async()=>{await pullFromPC();if(S.wiz&&!S.plan){W=restoreWiz();view="wiz"}else view=S.plan?"today":"wiz";checkAI();render()})();
+</script>
+</body>
+</html>
